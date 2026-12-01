@@ -18,7 +18,7 @@ dependencies = [
 [project.optional-dependencies]
 test = ["pytest==9.2.0"]
 # Only for tools/sketch_compare.py (not run in CI).
-compare = ["playwright==1.64.1"]
+compare = ["playwright==1.65.2"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
