@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed
+
+- Kept inspection correction batches distinct across retries so release builds replay each batch in order.
+- The readability gate finds DejaVu Serif with fontconfig, or downloads the pinned 2.37 release, instead of requiring the Debian font path.
+
 ## 0.3.0
 
 ### Added
