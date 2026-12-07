@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import io
 import json
 import shutil
@@ -77,7 +78,10 @@ def installed_font(style: str, name: str) -> str | None:
     if shutil.which("fc-match") is None:
         return None
     cmd = ["fc-match", "-f", "%{file}", f"DejaVu Serif:style={style}"]
-    path = Path(subprocess.run(cmd, capture_output=True, text=True, check=True).stdout)
+    try:
+        path = Path(subprocess.run(cmd, capture_output=True, text=True, check=True).stdout)
+    except (OSError, subprocess.CalledProcessError):
+        return None  # a broken fontconfig must not block the pinned fallback
     # fc-match always answers, with another font when DejaVu Serif is absent.
     return str(path) if path.name == name and path.is_file() else None
 
@@ -101,7 +105,7 @@ def reference_fonts() -> dict[str, str]:
     for key, (style, name, digest) in REFERENCE.items():
         try:
             fonts[key] = installed_font(style, name) or pinned_font(name, digest)
-        except (OSError, KeyError, ValueError, zipfile.BadZipFile, subprocess.CalledProcessError) as error:
+        except (OSError, KeyError, ValueError, zipfile.BadZipFile, http.client.HTTPException) as error:
             raise RuntimeError(
                 f"reference font {name} is not installed and the pinned download failed: {error}. "
                 "Install DejaVu Serif (fonts-dejavu on Debian and Ubuntu, ttf-dejavu on Arch)."

@@ -1290,3 +1290,45 @@ def test_reference_font_absent_or_altered_fails_clearly(
         assert "DejaVuSerif.ttf is not installed" in message and reason in message
     assert not (tmp_path / "cache").exists()
     assert not (tmp_path / "report.json").exists()
+
+
+def test_failing_fc_match_falls_back_to_pinned_font(monkeypatch: MonkeyPatch) -> None:
+    import readability
+
+    def broken(cmd: list[str], **kwargs: object) -> None:
+        raise subprocess.CalledProcessError(1, cmd)
+
+    monkeypatch.setattr(readability.shutil, "which", lambda name: name)
+    monkeypatch.setattr(readability.subprocess, "run", broken)
+    monkeypatch.setattr(
+        readability, "pinned_font", lambda name, digest: f"cache/{name}"
+    )
+    assert readability.reference_fonts() == {
+        "Regular": "cache/DejaVuSerif.ttf",
+        "Italic": "cache/DejaVuSerif-Italic.ttf",
+    }
+
+
+def test_truncated_reference_download_fails_clearly(
+    tmp_path: Path, monkeypatch: MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import io
+    from http.client import IncompleteRead
+
+    import readability
+
+    class Truncated(io.BytesIO):
+        def read(self, size: int | None = -1) -> bytes:
+            raise IncompleteRead(b"partial", 100)
+
+    monkeypatch.setattr(readability, "CACHE", tmp_path / "cache")
+    monkeypatch.setattr(readability, "installed_font", lambda *args: None)
+    monkeypatch.setattr(readability.shutil, "which", lambda name: name)
+    monkeypatch.setattr(
+        readability.urllib.request, "urlopen", lambda *args, **kwargs: Truncated()
+    )
+    assert readability.main(["--out", str(tmp_path / "report.json")]) == 2
+    message = capsys.readouterr().err
+    assert "DejaVuSerif.ttf is not installed" in message and "IncompleteRead" in message
+    assert not (tmp_path / "cache").exists()
+    assert not (tmp_path / "report.json").exists()
