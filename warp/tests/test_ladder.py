@@ -1292,6 +1292,35 @@ def test_reference_font_absent_or_altered_fails_clearly(
     assert not (tmp_path / "report.json").exists()
 
 
+def test_pinned_font_download_is_checked_and_cached(
+    tmp_path: Path, monkeypatch: MonkeyPatch
+) -> None:
+    import hashlib
+    import io
+    import zipfile
+
+    import readability
+
+    data = b"a stand-in for the font file"
+    digest = hashlib.sha256(data).hexdigest()
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w") as zipped:
+        zipped.writestr("dejavu-fonts-ttf-2.37/ttf/DejaVuSerif.ttf", data)
+    downloads: list[str] = []
+
+    def download(url: str, timeout: int) -> io.BytesIO:
+        downloads.append(url)
+        return io.BytesIO(archive.getvalue())
+
+    monkeypatch.setattr(readability, "CACHE", tmp_path / "cache")
+    monkeypatch.setattr(readability.urllib.request, "urlopen", download)
+    first = readability.pinned_font("DejaVuSerif.ttf", digest)
+    second = readability.pinned_font("DejaVuSerif.ttf", digest)
+    assert first == second == str(tmp_path / "cache" / "DejaVuSerif.ttf")
+    assert Path(first).read_bytes() == data
+    assert downloads == [readability.REFERENCE_URL]
+
+
 def test_failing_fc_match_falls_back_to_pinned_font(monkeypatch: MonkeyPatch) -> None:
     import readability
 
