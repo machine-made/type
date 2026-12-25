@@ -78,6 +78,21 @@ it with DejaVu Serif (`proofs/warp/readability.json`). Statics in 0.1;
 the MATH table is planned for 0.2 and the variable font for 0.3 (a two-master test is done on a branch; the full weight ladder and `opsz` are open, and the fallback is 0.4).
 Details: `warp/RELEASE-NOTES-0.1.md`.
 
+## How to check
+
+Run the generator tests of all four families and the specimen site build
+from the repository root with [mise](https://mise.jdx.dev/) and
+[uv](https://docs.astral.sh/uv/):
+
+```sh
+mise run check
+```
+
+The task creates a Python 3.14 virtual environment per family and for
+the site, runs the `pytest` suite of Weft, Sans, Heddle and Warp, and
+builds `site/_site/`. Needs Python 3.14, Node.js, `tesseract` (English
+data), `libraqm` and `gh` signed in to GitHub (or `GH_TOKEN`).
+
 ## How to build
 
 Needs Python 3.14 and, for the checks, the
