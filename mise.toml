@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 [tasks.check]
+shell = "bash -c"
 description = "Run the Weft, Sans, Heddle and Warp tests and the site build"
 run = '''
 set -euo pipefail
@@ -39,4 +40,16 @@ echo "==> site"
 uv venv -q --allow-existing --python 3.14 site/.venv
 uv pip install -q --python site/.venv/bin/python -r site/requirements.txt
 site/.venv/bin/python site/build.py
+
+echo "==> site files"
+for f in "fonts/weft/MachineMadeWeft[FRAG,wght].woff2" "fonts/sans/MachineMadeSans[wght].woff2" \
+         "fonts/sans/MachineMadeSans-Italic[wght].woff2" "fonts/heddle/MachineMadeHeddle[wdth,wght].woff2" \
+         fonts/warp/MachineMadeWarp-Regular.woff2 fonts/warp/MachineMadeWarp-Italic.woff2 \
+         fonts/warp/MachineMadeWarp-Bold.woff2 fonts/warp/MachineMadeWarp-BoldItalic.woff2 \
+         fonts/warp/MachineMadeWarpDisplay-Regular.woff2 fonts/warp/MachineMadeWarpDisplay-Italic.woff2 \
+         data/readability.json data/heddle.json data/warp.json index.html 404.html weft/index.html heddle/index.html \
+         warp/index.html fonts/home/weft.woff2 fonts/home/heddle.woff2 og.jpg; do
+  test -s "site/_site/$f" || { echo "site/_site/$f is missing." >&2; exit 1; }
+done
+site/.venv/bin/python -c 'import json,sys; r=json.load(open("site/_site/data/readability.json")); sys.exit(0 if r.get("rows") else 1)'
 '''

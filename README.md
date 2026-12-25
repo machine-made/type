@@ -91,7 +91,7 @@ mise run check
 The task creates a Python 3.14 virtual environment per family and for
 the site, runs the `pytest` suite of Weft, Sans, Heddle and Warp, and
 builds `site/_site/`. Needs Python 3.14, Node.js, `tesseract` (English
-data), `libraqm` and `gh` signed in to GitHub (or `GH_TOKEN`).
+data), `libraqm`, `bash`, `zip`, `sha256sum` (the Warp release tests) and `gh` signed in to GitHub (or `GH_TOKEN`).
 
 ## How to build
 
