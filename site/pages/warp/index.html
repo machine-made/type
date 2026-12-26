@@ -1,6 +1,6 @@
 <!--
 title: machine-made Warp: a Modern serif for science
-description: machine-made Warp 0.2. A Modern serif for papers and maths, drawn by a pen model in code: Regular, Italic, Bold, Bold Italic and Display. An OpenType MATH table, Central European Latin, Greek, small capitals, old-style figures. Free under the SIL Open Font License.
+description: machine-made Warp 0.3.0. A Modern serif for papers and maths, drawn by a pen model in code: Roman and Italic variable fonts, weights 300 to 700, with six static styles retained. An OpenType MATH table, Central European Latin, Greek, small capitals, old-style figures. Free under the SIL Open Font License.
 nav: warp
 class: page-warp
 preload: warp,warp.display,warp.displayitalic
@@ -11,7 +11,7 @@ scripts: warp.js
   <h1 id="warp-h" class="warp-title"><span class="visually-hidden">machine-made </span>Warp</h1>
   <span class="warp-rule" aria-hidden="true"></span>
   <p class="warp-sub">A Modern serif for science, drawn by a pen</p>
-  <p class="warp-sc">release {{RELEASE_VERSION}} · {{WARP_VERSION}} · {{WARP_CHAR_COUNT}} characters · six styles</p>
+  <p class="warp-sc">release {{WARP_RELEASE_VERSION}} · {{WARP_VERSION}} · {{WARP_CHAR_COUNT}} characters · two variable fonts · six static styles</p>
   <p class="warp-ornament" aria-label="The Gaussian integral: the integral of e to the minus x squared, dx, equals the square root of pi.">∫ e<sup>−x²</sup> dx = √π</p>
   <p class="warp-lede">Warp is the fourth machine-made typeface: a Modern with vertical stress, for papers and maths. No outline is drawn by hand. Every letter is a few centre-lines swept by one level pen, and its hairlines, serifs and teardrops all come out of that pen.</p>
 </section>
@@ -189,7 +189,7 @@ scripts: warp.js
     </article>
     <article class="card">
       <h3>Maths</h3>
-      <p>0.2 has an OpenType MATH table: delimiters, radicals and big operators in four sizes and as assemblies, all drawn by the pen at their height, and the mathematical italic letters. Set it with LuaLaTeX and unicode-math.</p>
+      <p>The static styles have an OpenType MATH table: delimiters, radicals and big operators in four sizes and as assemblies, all drawn by the pen at their height, and the mathematical italic letters. Set it with LuaLaTeX and unicode-math.</p>
       <p><a href="{{REPO_URL}}/blob/main/warp/STATUS.md">Read the status</a></p>
     </article>
   </div>
@@ -199,13 +199,13 @@ scripts: warp.js
   <div class="warp-sh">
     <p class="warp-num">ix.</p>
     <div class="warp-ttl">
-      <h2 id="next-h">In the next release: a weight axis</h2>
-      <p class="warp-intro">The 0.2.0 files are static: Regular, Italic, Bold and Bold Italic for text, and two Display styles. The repository now builds variable fonts with a weight axis from 300 to 700 for Roman and Italic, from seven masters per slope. They are not in the 0.2.0 files, and they come in the next release.</p>
+      <h2 id="next-h">Roman and Italic variable fonts</h2>
+      <p class="warp-intro">Warp {{WARP_RELEASE_VERSION}} includes Roman and Italic variable fonts with weights from 300 to 700, each in TTF and WOFF2. The six static styles remain available as TTF, OTF and WOFF2. The fonts report version 0.300.</p>
     </div>
   </div>
 </section>
 
 <section class="wrap warp-band warp-cta" aria-labelledby="get-warp-h">
-  <h2 id="get-warp-h">Get Warp {{RELEASE_VERSION}}</h2>
+  <h2 id="get-warp-h">Get Warp {{WARP_RELEASE_VERSION}}</h2>
   <p><a class="btn" href="{{WARP_RELEASE}}">Release page</a> <a class="btn btn-ghost" href="{{WARP_ZIP}}">Zip with all files</a> <a class="btn btn-ghost" href="../download/#warp">Install and @font-face</a></p>
 </section>
