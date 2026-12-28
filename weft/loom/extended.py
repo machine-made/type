@@ -435,6 +435,23 @@ ALTERNATES = {
         ("closed", OCT(0.6, 6.4, 0, 11, 2.4)),
         ("dot", [(3.5, 5.5)]),
     ],
+    # Texture healing alternates: wide forms of m and w, narrow forms of i and l.
+    # Wide forms extend 1 unit to the right; narrow forms shrink 1 unit from the left.
+    "m.wide": [
+        ("open", [(0, 0), (0, 8), (2.5, 8), (3.5, 7), (3.5, 0)]),
+        ("open", [(3.5, 7), (4.5, 8), (6, 8), (8, 7), (8, 0)]),
+    ],
+    "w.wide": [
+        ("open", [(0, 8), (1.3, 0), (2.2, 0), (3.5, 5.4), (4.8, 0), (5.7, 0), (8, 8)]),
+    ],
+    "i.narrow": [
+        ("open", [(2.3, 8), (4.5, 8), (4.5, 0)]),
+        ("open", [(2, 0), (7, 0)]),
+        ("dot", [(4.5, 10.6)]),
+    ],
+    "l.narrow": [
+        ("open", [(2, 11.5), (4, 11.5), (4, 1.6), (5.6, 0), (7.4, 0)]),
+    ],
 }
 FEATURES = """languagesystem DFLT dflt;
 languagesystem latn dflt;
@@ -453,6 +470,47 @@ feature ss01 {
     };
     sub zero by zero.ss01;
 } ss01;
+
+# Texture healing: m and w take wide forms, i and l take narrow forms
+# when adjacent to each other. The swap never crosses a space or line start.
+# We use chain contextual rules to apply substitutions in sequence.
+feature calt {
+    # When m is followed by i, make m wide
+    sub m i' by m.wide;
+    # When m is followed by l, make m wide
+    sub m l' by m.wide;
+    # When w is followed by i, make w wide
+    sub w i' by w.wide;
+    # When w is followed by l, make w wide
+    sub w l' by w.wide;
+    
+    # When i is preceded by m, make i narrow
+    sub m' i by i.narrow;
+    # When i is preceded by w, make i narrow
+    sub w' i by i.narrow;
+    # When l is preceded by m, make l narrow
+    sub m' l by l.narrow;
+    # When l is preceded by w, make l narrow
+    sub w' l by l.narrow;
+    
+    # Reverse: when i is followed by m, make i narrow
+    sub i m' by i.narrow;
+    # When i is followed by w, make i narrow
+    sub i w' by i.narrow;
+    # When l is followed by m, make l narrow
+    sub l m' by l.narrow;
+    # When l is followed by w, make l narrow
+    sub l w' by l.narrow;
+    
+    # Reverse: when m is preceded by i, make m wide
+    sub i' m by m.wide;
+    # When m is preceded by l, make m wide
+    sub l' m by m.wide;
+    # When w is preceded by i, make w wide
+    sub i' w by w.wide;
+    # When w is preceded by l, make w wide
+    sub l' w by w.wide;
+} calt;
 """
 
 # Accent components. Marks with a lowercase and a capital form end in
