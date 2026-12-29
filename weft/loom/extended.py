@@ -436,7 +436,9 @@ ALTERNATES = {
         ("dot", [(3.5, 5.5)]),
     ],
     # Texture healing alternates: wide forms of m and w, narrow forms of i and l.
-    # Wide forms extend 1 unit to the right; narrow forms shrink 1 unit from the left.
+    # The wide forms extend 1 design unit (62.5 font units) to the right.
+    # The narrow forms have the same width as i and l and stand 1 design
+    # unit (62.5 font units) further right.
     "m.wide": [
         ("open", [(0, 0), (0, 8), (2.5, 8), (3.5, 7), (3.5, 0)]),
         ("open", [(3.5, 7), (4.5, 8), (6, 8), (8, 7), (8, 0)]),
@@ -472,8 +474,9 @@ feature ss01 {
 } ss01;
 
 # Texture healing: m and w take wide forms, i and l take narrow forms
-# when adjacent to each other. The swap never crosses a space and it never
-# fires at the start of a line: m and w need a letter before them.
+# when adjacent to each other. The swap never crosses a space. m and w
+# never change at the start of a line (they need a letter before them);
+# i and l can change at the start of a line.
 @CTX = [a b c d e f g h i j k l m n o p q r s t u v w x y z
         m.wide w.wide i.narrow l.narrow];
 
@@ -799,6 +802,15 @@ CELL = 12.0  # the advance in design units
 _ASCENDERS = set("bdhklt")
 # Letters that carry the mark anchors.
 ANCHOR_BASES = [chr(c) for c in range(0x41, 0x5B)] + [chr(c) for c in range(0x61, 0x7B)] + ['ı', 'ȷ']
+
+# The healing alternates carry the mark anchors of their base letter,
+# moved with the shape: the wide forms stand 0.5 design units (31.25
+# font units) further right, the narrow forms 1 design unit (62.5 font
+# units).
+ANCHOR_ALTERNATES = {
+    "m.wide": ("m", 0.5), "w.wide": ("w", 0.5),
+    "i.narrow": ("i", 1.0), "l.narrow": ("l", 1.0),
+}
 
 
 def _top_kind(ch: str) -> str:

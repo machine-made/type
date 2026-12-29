@@ -10,9 +10,18 @@ changed by the Weft sessions.
 - Texture healing: the calt feature (on by default) swaps m and w to
   their wide forms (m.wide, w.wide) and i and l to their narrow forms
   (i.narrow, l.narrow) when adjacent to each other. Every healing
-  glyph keeps advance 750 (the 12-unit grid). The swap never crosses a
-  space and never fires at the start of a line. Proof:
-  proofs/weft/weft-healing-spike.png.
+  glyph keeps advance 750 (the 12-unit grid). The wide forms extend
+  62.5 units to the right; the narrow forms have the same width as
+  i and l and stand 62.5 units further right. The swap never crosses
+  a space. m and w never change at the start of a line; i and l can.
+
+### Fixed
+
+- The dot of the i and the j touched its stem at Black (gap 0) and came
+  close at ExtraBold (16 units). Above Regular the gap between stem and
+  dot now falls in a straight line with the stroke width, from 78 units
+  at Regular to 31 at Black; up to Regular the dot sits where it always
+  did.
 
 ## 0.200 (Weft 0.2)
 

@@ -14,7 +14,9 @@ that need OpenType features or mark positioning):
     weft-body-text.png         body text at 16 to 24 px (FRAG 0 and 15)
     weft-lookalikes.png        Il1| O0o rn/m cl/d 5S 2Z B8 g9q, ss01
     weft-accents.png           Latin Extended-A, Romanian, combining marks
-    weft-code.png              box drawing, arrows and a code sample
+    weft-code.png             box drawing, arrows and a code sample
+    weft-healing-spike.png    texture healing: `mimi wiwi will mill`,
+                              calt off vs on, wght 400/900 x FRAG 0/8/15
 
 With --before (the previous release, for example from
 `git show weft-v0.1.0:"fonts/weft/variable/MachineMadeWeft[FRAG,wght].ttf"`):
@@ -320,7 +322,9 @@ def healing_spike(vf: str, out: Path) -> None:
             font = font_at(vf, size, wght, frag, raqm=True)
             img = Image.new("L", (WIDTH, h), PAPER)
             d = ImageDraw.Draw(img)
-            d.text((PAD, 4), note, font=label_font(14), fill=MUTED)
+            # the label sits at the right edge, clear of the text and its dots
+            d.text((WIDTH - PAD, 4), note, font=label_font(14), fill=MUTED,
+                   anchor="ra")
             d.text((PAD, round(size * 0.95) + 4), SPIKE, font=font, fill=INK,
                    anchor="ls", features=features)
             x = PAD

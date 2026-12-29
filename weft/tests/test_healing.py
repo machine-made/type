@@ -211,7 +211,16 @@ def test_pixels_differ_with_and_without_calt():
 # ------------------------------------------------------------ test (f)
 
 DOT_GLYPHS = ("i", "i.narrow")
-DOT_GAP = 24   # font units (two grid units, 2 design units)
+DOT_GAP = 24   # font units (0.384 design units; 1 design unit = 62.5 font units)
+STYLE_WEIGHT = {"Thin": 100, "ExtraLight": 200, "Light": 300, "Regular": 400,
+                "Medium": 500, "SemiBold": 600, "Bold": 700,
+                "ExtraBold": 800, "Black": 900}
+STYLES = list(STYLE_WEIGHT)
+# Expected dot gap (font units) per weight: main's gap up to Regular
+# (2.6 - w design units), then a straight line with the stroke width
+# down to 31 at Black.
+EXPECTED_DOT_GAP = {100: 125, 200: 109, 300: 94, 400: 78,
+                    500: 69, 600: 59, 700: 50, 800: 40, 900: 31}
 
 
 def _contour_boxes(glyph) -> list[tuple[int, int, int, int]]:
@@ -283,3 +292,124 @@ def test_dot_and_stem_do_not_touch_in_variable_font(glyph_name, frag):
     two, gap = _dot_gap(boxes)
     assert two, f"{glyph_name} at wght 900, FRAG {frag}: no separate dot contour"
     assert gap >= DOT_GAP, f"{glyph_name} at wght 900, FRAG {frag}: dot gap {gap} < {DOT_GAP}"
+
+
+@pytest.mark.parametrize("glyph_name", DOT_GLYPHS + ("j",))
+@pytest.mark.parametrize("style", STYLES)
+def test_dot_gap_follows_the_weight_curve(glyph_name, style):
+    """The static dot gap at each of the nine weights is within 2 font units
+    of the expected curve: main's gap up to Regular, then a straight line
+    with the stroke width from 78 at Regular to 31 at Black."""
+    from fontTools.ttLib import TTFont
+
+    ttf = TTFont(_static_ttf(style))
+    boxes = _contour_boxes(ttf.getGlyphSet()[glyph_name])
+    two, gap = _dot_gap(boxes)
+    assert two, f"{glyph_name} at {style}: no separate dot contour (one shape)"
+    expected = EXPECTED_DOT_GAP[STYLE_WEIGHT[style]]
+    assert abs(gap - expected) <= 2, \
+        f"{glyph_name} at {style}: dot gap {gap}, expected about {expected}"
+
+
+@pytest.mark.parametrize("glyph_name", DOT_GLYPHS + ("j",))
+@pytest.mark.parametrize("style", [s for s in STYLES if STYLE_WEIGHT[s] <= 400])
+def test_dot_gap_equals_main_up_to_regular(glyph_name, style):
+    """From Thin to Regular the dot gap equals the gap on main:
+    (DOT_Y - x_height - stroke_width) design units."""
+    from fontTools.ttLib import TTFont
+
+    scale = B.ADVANCE / data.METRICS["advance"]  # 62.5 font units per design unit
+    main_gap = (data.DOT_Y - data.METRICS["x_height"]
+                - data.stroke_width(STYLE_WEIGHT[style])) * scale
+    ttf = TTFont(_static_ttf(style))
+    boxes = _contour_boxes(ttf.getGlyphSet()[glyph_name])
+    two, gap = _dot_gap(boxes)
+    assert two, f"{glyph_name} at {style}: no separate dot contour (one shape)"
+    assert abs(gap - main_gap) <= 1, \
+        f"{glyph_name} at {style}: dot gap {gap}, main has {main_gap:.1f}"
+
+
+@pytest.mark.parametrize("glyph_name", DOT_GLYPHS)
+@pytest.mark.parametrize("style", STYLES)
+def test_dot_top_not_above_l_top(glyph_name, style):
+    """The top of the dot is never above the top of l, at any weight."""
+    from fontTools.ttLib import TTFont
+
+    ttf = TTFont(_static_ttf(style))
+    dot_top = max(b[3] for b in _contour_boxes(ttf.getGlyphSet()[glyph_name]))
+    l_top = max(b[3] for b in _contour_boxes(ttf.getGlyphSet()["l"]))
+    assert dot_top <= l_top, \
+        f"{glyph_name} at {style}: dot top {dot_top} is above the top of l ({l_top})"
+
+
+@pytest.mark.parametrize("glyph_name", DOT_GLYPHS)
+@pytest.mark.parametrize("wght", (400, 700, 900))
+def test_variable_dot_gap_matches_static(glyph_name, wght):
+    """At wght 400, 700 and 900 with FRAG 0 the variable font gap agrees with
+    the static font within 2 font units."""
+    from fontTools.ttLib import TTFont
+    from fontTools.varLib.instancer import instantiateVariableFont
+
+    style = {400: "Regular", 700: "Bold", 900: "Black"}[wght]
+    static_boxes = _contour_boxes(TTFont(_static_ttf(style)).getGlyphSet()[glyph_name])
+    vf = FONTS / "variable" / "MachineMadeWeft[FRAG,wght].ttf"
+    inst = instantiateVariableFont(TTFont(vf), {"wght": wght, "FRAG": 0}, inplace=False)
+    var_boxes = _contour_boxes(inst.getGlyphSet()[glyph_name])
+    _, static_gap = _dot_gap(static_boxes)
+    _, var_gap = _dot_gap(var_boxes)
+    assert abs(var_gap - static_gap) <= 2, \
+        f"{glyph_name} at wght {wght}: variable gap {var_gap}, static {static_gap}"
+
+
+# ------------------------------------------------------------ test (g)
+# Marks on the healing alternates: the alternates carry the mark anchors of
+# their base letter, moved with the shape (the narrow forms stand 62.5 font
+# units further right), and they are GDEF bases.
+
+MARK = "\u0326"      # combining comma below, no precomposed letter for i or l
+MARK_NAME = "uni0326"
+
+
+def _shape_positions(text: str) -> tuple[list[str], list[tuple[int, int]]]:
+    """Shape text with calt and return (glyph names, (x_offset, y_offset))."""
+    face = load_face(REGULAR)
+    font = hb.Font(face)
+    font.scale = (face.upem, face.upem)
+    buf = hb.Buffer()
+    buf.add_str(text)
+    buf.guess_segment_properties()
+    hb.shape(font, buf)
+    names = [font.get_glyph_name(g.codepoint) for g in buf.glyph_infos]
+    offsets = [(p.x_offset, p.y_offset) for p in buf.glyph_positions]
+    return names, offsets
+
+
+@pytest.mark.parametrize("base, alt, text", [("i", "i.narrow", f"m i{MARK}"),
+                                            ("l", "l.narrow", f"m l{MARK}")])
+def test_combining_mark_attaches_to_the_narrow_form(base, alt, text):
+    """A swapped letter followed by a combining mark (no precomposed
+    character) attaches to the narrow form, moved with the shape: the mark
+    offset is 62.5 font units (one design unit) right of the offset on the
+    plain base letter."""
+    plain_names, plain_off = _shape_positions(base + MARK)
+    assert plain_names == [base, MARK_NAME], plain_names
+    assert plain_off[1] == (0, 0), f"the mark does not sit on plain {base}: {plain_off}"
+
+    swap_names, swap_off = _shape_positions(text.replace(" ", ""))
+    assert swap_names == ["m", alt, MARK_NAME], swap_names
+    x_off, y_off = swap_off[2]
+    assert (x_off, y_off) != (0, 0), \
+        f"no mark attachment to {alt} (offset 0, 0): the mark falls back to basic positioning"
+    assert abs(x_off - 62.5) <= 2, \
+        f"{alt}: mark x offset {x_off}, expected 62.5 (the anchor did not move with the shape)"
+    assert abs(y_off) <= 2, f"{alt}: mark y offset {y_off}, expected 0"
+
+
+def test_healing_alternates_are_gdef_bases():
+    """m.wide, w.wide, i.narrow and l.narrow are in the GDEF base class,
+    so marks and features treat them like their base letters."""
+    from fontTools.ttLib import TTFont
+
+    classes = TTFont(REGULAR)["GDEF"].table.GlyphClassDef.classDefs
+    for name in sorted(HEALING_GLYPHS):
+        assert classes.get(name) == 1, f"{name} is not a GDEF base (class {classes.get(name)})"
