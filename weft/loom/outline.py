@@ -21,6 +21,8 @@ from collections.abc import Iterable, Sequence
 
 import pathops
 
+from loom import glyphs as data
+
 Point = tuple[float, float]
 Polygon = list[Point]
 
@@ -117,6 +119,7 @@ def stroke_polygons(kind: str, points: Sequence[Point], width: float,
     half = width / 2
     if kind == "dot":
         (x, y), = points
+        y = data.dot_centre(y, width)
         return [[(x - half, y - half), (x + half, y - half),
                  (x + half, y + half), (x - half, y + half)]]
     closed = kind == "closed"

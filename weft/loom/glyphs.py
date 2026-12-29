@@ -45,6 +45,22 @@ def stroke_width(wght: float) -> float:
     return 0.6 + (wght - 100) / 800 * 2.0
 
 
+# The dot centre of the i and j strokes (the only two dots at this height)
+# rises with the stroke width: the square dot has side = stroke width and
+# the stem top is 8 + w/2; at the sketch's fixed 10.6 centre the dot
+# bottom (10.6 - w/2) meets the stem top at Black (w = 2.6) and the two
+# merge. The dot is placed so the gap is DOT_GAP at every weight.
+DOT_Y = 10.6
+DOT_GAP = 2.5
+
+
+def dot_centre(y: float, width: float) -> float:
+    """Return the dot centre for a dot at nominal height y and stroke width width."""
+    if abs(y - DOT_Y) > 1e-9:
+        return y
+    return 8 + width + DOT_GAP
+
+
 # Characters in each build phase. Phase 1: one master, a-z, A-Z, 0-9.
 PHASE1_CHARS = (
     "abcdefghijklmnopqrstuvwxyz"

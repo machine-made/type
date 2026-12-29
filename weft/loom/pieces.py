@@ -39,6 +39,8 @@ import math
 import random
 from dataclasses import dataclass, field
 
+from loom import glyphs as data
+
 Point = tuple[float, float]
 
 SEED = "machine-made Weft 0.1"
@@ -728,8 +730,9 @@ def glyph_contours(gp: GlyphPlan, w: float, frag: float) -> list[list[Point]]:
     contours: list[list[Point]] = []
     for si, sp in enumerate(gp.strokes):
         if sp.kind == "dot":
-            pieces_pts = [[_dot(sp.pts[0], h * _k(sp.drift[0], td))]]
-            centres = [sp.pts[0]]
+            p = (sp.pts[0][0], data.dot_centre(sp.pts[0][1], w))
+            pieces_pts = [[_dot(p, h * _k(sp.drift[0], td))]]
+            centres = [p]
             dirs = [(1.0, 0.0)]
         else:
             cutpos = _stroke_cutpos(gp, si, w, frag)

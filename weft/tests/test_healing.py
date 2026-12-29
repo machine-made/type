@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pathops
 import pytest
+from fontTools.pens.recordingPen import RecordingPen
 
 from loom import build as B
 from loom import extended as ext
@@ -205,3 +206,80 @@ def test_pixels_differ_with_and_without_calt():
     without_calt = canvas.copy()
     ImageDraw.Draw(without_calt).text((40, 40), "mimi", font=font, fill=0, features=["-calt"])
     assert with_calt.tobytes() != without_calt.tobytes()
+
+
+# ------------------------------------------------------------ test (f)
+
+DOT_GLYPHS = ("i", "i.narrow")
+DOT_GAP = 24   # font units (two grid units, 2 design units)
+
+
+def _contour_boxes(glyph) -> list[tuple[int, int, int, int]]:
+    """Return the bounding boxes (x0, x1, y0, y1) of the glyph contours."""
+    pen = RecordingPen()
+    glyph.draw(pen)
+    boxes: list[tuple[int, int, int, int]] = []
+    xs: list[int] = []
+    ys: list[int] = []
+    for op, args in pen.value:
+        if op in ("moveTo", "lineTo"):
+            xs.append(round(args[0][0]))
+            ys.append(round(args[0][1]))
+        elif op == "closePath":
+            if xs:
+                boxes.append((min(xs), max(xs), min(ys), max(ys)))
+            xs, ys = [], []
+    if xs:
+        boxes.append((min(xs), max(xs), min(ys), max(ys)))
+    return boxes
+
+
+def _dot_gap(boxes: list[tuple[int, int, int, int]]) -> tuple[bool, int]:
+    """Return (two pieces) and the gap between the top piece and the rest."""
+    ys = sorted(boxes, key=lambda b: b[3])
+    if len(ys) < 2:
+        return False, 0
+    # the dot is the topmost contour; the stem is the contour just below
+    return True, ys[-1][2] - ys[-2][3]
+
+
+def _static_ttf(style: str) -> Path:
+    return FONTS / "ttf" / f"MachineMadeWeft-{style}.ttf"
+
+
+@pytest.mark.parametrize("style", ["Thin", "ExtraLight", "Light", "Regular", "Medium",
+                                    "SemiBold", "Bold", "ExtraBold", "Black"])
+@pytest.mark.parametrize("glyph_name", DOT_GLYPHS)
+def test_dot_and_stem_do_not_touch_in_static_fonts(glyph_name, style):
+    """In all nine static weights the dot and the stem of i and i.narrow are
+    separate shapes, with a gap of at least 24 units from weight 800 up."""
+    from fontTools.ttLib import TTFont
+
+    ttf = TTFont(_static_ttf(style))
+    glyph = ttf.getGlyphSet()[glyph_name]
+    boxes = _contour_boxes(glyph)
+    two, gap = _dot_gap(boxes)
+    assert two, f"{glyph_name} at {style}: no separate dot contour (one shape)"
+    weight = {"Thin": 100, "ExtraLight": 200, "Light": 300, "Regular": 400,
+              "Medium": 500, "SemiBold": 600, "Bold": 700, "ExtraBold": 800,
+              "Black": 900}[style]
+    if weight >= 800:
+        assert gap >= DOT_GAP, f"{glyph_name} at {style}: dot gap {gap} < {DOT_GAP}"
+    else:
+        assert gap > 0, f"{glyph_name} at {style}: dot gap {gap} <= 0"
+
+
+@pytest.mark.parametrize("frag", FRAGS)
+@pytest.mark.parametrize("glyph_name", DOT_GLYPHS)
+def test_dot_and_stem_do_not_touch_in_variable_font(glyph_name, frag):
+    """In the variable font at weight 900 with FRAG 0, 8 and 15 the dot and the
+    stem of i and i.narrow are separate shapes with a gap of at least 24 units."""
+    from fontTools.ttLib import TTFont
+    from fontTools.varLib.instancer import instantiateVariableFont
+
+    vf = FONTS / "variable" / "MachineMadeWeft[FRAG,wght].ttf"
+    inst = instantiateVariableFont(TTFont(vf), {"wght": 900, "FRAG": frag}, inplace=False)
+    boxes = _contour_boxes(inst.getGlyphSet()[glyph_name])
+    two, gap = _dot_gap(boxes)
+    assert two, f"{glyph_name} at wght 900, FRAG {frag}: no separate dot contour"
+    assert gap >= DOT_GAP, f"{glyph_name} at wght 900, FRAG {frag}: dot gap {gap} < {DOT_GAP}"

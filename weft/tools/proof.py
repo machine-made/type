@@ -72,8 +72,24 @@ class Sheet:
         self.text(title, 26)
 
     def text(self, s: str, size: int = 18, fill: int = MUTED) -> None:
-        img = Image.new("L", (WIDTH, size + 14), PAPER)
-        ImageDraw.Draw(img).text((PAD, 4), s, font=label_font(size), fill=fill)
+        font = label_font(size)
+        # Wrap a title that is wider than the sheet (it was clipped before).
+        lines = [s]
+        if ImageDraw.Draw(Image.new("L", (1, 1))).textlength(s, font=font) > WIDTH - 2 * PAD:
+            lines, line = [], ""
+            for word in s.split():
+                cand = f"{line} {word}" if line else word
+                if line and ImageDraw.Draw(Image.new("L", (1, 1))).textlength(
+                        cand, font=font) > WIDTH - 2 * PAD:
+                    lines.append(line)
+                    line = word
+                else:
+                    line = cand
+            lines.append(line)
+        img = Image.new("L", (WIDTH, (size + 14) * len(lines)), PAPER)
+        d = ImageDraw.Draw(img)
+        for k, line in enumerate(lines):
+            d.text((PAD, 4 + k * (size + 14)), line, font=font, fill=fill)
         self.blocks.append(img)
 
     def line(self, s: str, font: ImageFont.FreeTypeFont, size: int, note: str = "",
@@ -294,7 +310,7 @@ def healing_spike(vf: str, out: Path) -> None:
     size = 44
     h = round(size * 1.25) + 8
     grid_color = 170
-    sheet = Sheet(f"machine-made Weft {VERSION}: texture healing spike — “{SPIKE}”, "
+    sheet = Sheet(f"machine-made Weft {VERSION}: texture healing spike - “{SPIKE}”, "
                   "calt off (top) vs calt on (bottom), wght 400/900 x FRAG 0/8/15, "
                   "grid at the 750-unit advance")
     for wght, frag in ((400, 0), (400, 8), (400, 15),
