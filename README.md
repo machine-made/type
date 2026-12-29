@@ -29,10 +29,10 @@ Specimen site: <https://machine-made.github.io/type/>
 
 | Family | Release | Contents |
 | --- | --- | --- |
-| machine-made Weft 0.1 | [weft-v0.1.0](https://github.com/machine-made/type/releases/tag/weft-v0.1.0) | Variable TTF, 9 static TTF and OTF, WOFF2, readability report |
+| machine-made Weft 0.2 | [weft-v0.2.0](https://github.com/machine-made/type/releases/tag/weft-v0.2.0) | Variable TTF and WOFF2 (FRAG wght), 2 static WOFF2 (Bold, Regular), zip, checksums, readability report |
 | machine-made Sans 0.2 | [sans-v0.2.0](https://github.com/machine-made/type/releases/tag/sans-v0.2.0) | 2 variable TTF, 14 static TTF and OTF (hinted), WOFF2 |
-| machine-made Heddle 0.1 | [heddle-v0.1.0](https://github.com/machine-made/type/releases/tag/heddle-v0.1.0) | Variable TTF, 11 static TTF, WOFF2 |
-| machine-made Warp 0.1 | [warp-v0.1.0](https://github.com/machine-made/type/releases/tag/warp-v0.1.0) | 6 static TTF and OTF (text and Display), WOFF2, readability report |
+| machine-made Heddle 0.2 | [heddle-v0.2.0](https://github.com/machine-made/type/releases/tag/heddle-v0.2.0) | Variable TTF and WOFF2 (wdth wght), 2 static WOFF2 (Bold, Regular), zip, checksums |
+| machine-made Warp 0.3 | [warp-v0.3.0](https://github.com/machine-made/type/releases/tag/warp-v0.3.0) | 6 static TTF and WOFF2 (text and Display), 2 variable TTF and WOFF2 (wght 300 to 700), zip, checksums, readability report |
 
 The same files are in this repository in `fonts/weft/`,
 `fonts/sans/`, `fonts/heddle/` and `fonts/warp/`. Each release has build provenance attestations: check a
@@ -45,7 +45,7 @@ file with `gh attestation verify FILE --repo machine-made/type`.
 FRAG 0 to 15 is for body text. FRAG 16 to 50 is for headings. Above
 50, pieces drift and drop out: titles and marks only. An OCR gate in CI
 checks that FRAG 0 and 15 read as well as DejaVu Sans Mono
-(`proofs/weft/readability.json`). Details: `weft/RELEASE-NOTES-0.1.md`.
+(`proofs/weft/readability.json`). Details: `weft/RELEASE-NOTES-0.2.md`.
 
 ## machine-made Sans
 
@@ -63,7 +63,7 @@ Jakarta Sans forms, ss03 the swirl (Lingkar) forms. Details:
 Width changes the counters, not the stems. The 70 characters of the
 approved sketch match the sketch engine at every corner of the
 designspace (`proofs/heddle/heddle-sketch-vs-font-charset.png`).
-Details: `heddle/RELEASE-NOTES-0.1.md`.
+Details: `heddle/RELEASE-NOTES-0.2.md`.
 
 ## machine-made Warp
 
@@ -74,9 +74,11 @@ one level nib; the vertical stress, hairlines, serifs and teardrops
 come out of the pen. The font matches the approved sketch engine
 (`proofs/warp/warp-sketch-vs-font-regular.png`), every glyph matches
 its pen sweep (`proofs/warp/fidelity.json`), and an OCR gate compares
-it with DejaVu Serif (`proofs/warp/readability.json`). Statics in 0.1;
-the MATH table is planned for 0.2 and the variable font for 0.3 (a two-master test is done on a branch; the full weight ladder and `opsz` are open, and the fallback is 0.4).
-Details: `warp/RELEASE-NOTES-0.1.md`.
+it with DejaVu Serif (`proofs/warp/readability.json`). Warp 0.2 made it a
+maths font: an OpenType MATH table in all six fonts, plus Central
+European coverage. Warp 0.3 adds Roman and Italic variable fonts
+(weights 300 to 700) as TTF and WOFF2; the six static styles remain.
+Details: `warp/RELEASE-NOTES-0.3.md`.
 
 ## How to check
 
