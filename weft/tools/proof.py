@@ -285,7 +285,35 @@ def before_after(vf: str, before: str, out_dir: Path) -> None:
     sheet.save(out_dir / "weft-before-after-black.png")
 
 
+SPIKE = "mimi wiwi will mill"
 
+
+def healing_spike(vf: str, out: Path) -> None:
+    """Texture healing spike: `mimi wiwi will mill`, calt off vs calt on,
+    wght 400/900 x FRAG 0/8/15, with the 750-unit grid drawn over the text."""
+    size = 44
+    h = round(size * 1.25) + 8
+    grid_color = 170
+    sheet = Sheet(f"machine-made Weft {VERSION}: texture healing spike — “{SPIKE}”, "
+                  "calt off (top) vs calt on (bottom), wght 400/900 x FRAG 0/8/15, "
+                  "grid at the 750-unit advance")
+    for wght, frag in ((400, 0), (400, 8), (400, 15),
+                       (900, 0), (900, 8), (900, 15)):
+        sheet.text(f"wght {wght}, FRAG {frag}")
+        for note, features in (("calt off", ["-calt"]), ("calt on", ["+calt"])):
+            font = font_at(vf, size, wght, frag, raqm=True)
+            img = Image.new("L", (WIDTH, h), PAPER)
+            d = ImageDraw.Draw(img)
+            d.text((PAD, 4), note, font=label_font(14), fill=MUTED)
+            d.text((PAD, round(size * 0.95) + 4), SPIKE, font=font, fill=INK,
+                   anchor="ls", features=features)
+            x = PAD
+            base = round(size * 0.95) + 4
+            while x < WIDTH:
+                d.line([(x, base), (x, h)], fill=grid_color)
+                x += round(0.75 * size)
+            sheet.blocks.append(img)
+    sheet.save(out / "weft-healing-spike.png")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -304,6 +332,7 @@ def main(argv: list[str] | None = None) -> int:
     lookalikes(args.font, out / "weft-lookalikes.png")
     accents(args.font, out / "weft-accents.png")
     code(args.font, out / "weft-code.png")
+    healing_spike(args.font, out)
     if args.before:
         before_after(args.font, args.before, out)
     return 0

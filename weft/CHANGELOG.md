@@ -3,6 +3,17 @@
 Notes for the integration session. The root `CHANGELOG.md` is not
 changed by the Weft sessions.
 
+## 0.300 (Weft 0.3, unreleased)
+
+### Added
+
+- Texture healing: the calt feature (on by default) swaps m and w to
+  their wide forms (m.wide, w.wide) and i and l to their narrow forms
+  (i.narrow, l.narrow) when adjacent to each other. Every healing
+  glyph keeps advance 750 (the 12-unit grid). The swap never crosses a
+  space and never fires at the start of a line. Proof:
+  proofs/weft/weft-healing-spike.png.
+
 ## 0.200 (Weft 0.2)
 
 ### Changed

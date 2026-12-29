@@ -91,7 +91,7 @@ def lookalike_text() -> str:
 
 
 def render(font_path: str, lines: list[str], size: int, axes: dict | None) -> Image.Image:
-    font = ImageFont.truetype(font_path, size)
+    font = ImageFont.truetype(font_path, size, layout_engine=ImageFont.Layout.RAQM)
     if axes:
         names = [a["name"] if isinstance(a["name"], str) else a["name"].decode()
                  for a in font.get_variation_axes()]

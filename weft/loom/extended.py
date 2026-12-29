@@ -472,44 +472,35 @@ feature ss01 {
 } ss01;
 
 # Texture healing: m and w take wide forms, i and l take narrow forms
-# when adjacent to each other. The swap never crosses a space or line start.
-# We use chain contextual rules to apply substitutions in sequence.
+# when adjacent to each other. The swap never crosses a space and it never
+# fires at the start of a line: m and w need a letter before them.
+@CTX = [a b c d e f g h i j k l m n o p q r s t u v w x y z
+        m.wide w.wide i.narrow l.narrow];
+
 feature calt {
-    # When m is followed by i, make m wide
-    sub m i' by m.wide;
-    # When m is followed by l, make m wide
-    sub m l' by m.wide;
-    # When w is followed by i, make w wide
-    sub w i' by w.wide;
-    # When w is followed by l, make w wide
-    sub w l' by w.wide;
-    
-    # When i is preceded by m, make i narrow
-    sub m' i by i.narrow;
-    # When i is preceded by w, make i narrow
-    sub w' i by i.narrow;
-    # When l is preceded by m, make l narrow
-    sub m' l by l.narrow;
-    # When l is preceded by w, make l narrow
-    sub w' l by l.narrow;
-    
-    # Reverse: when i is followed by m, make i narrow
-    sub i m' by i.narrow;
-    # When i is followed by w, make i narrow
-    sub i w' by i.narrow;
-    # When l is followed by m, make l narrow
-    sub l m' by l.narrow;
-    # When l is followed by w, make l narrow
-    sub l w' by l.narrow;
-    
-    # Reverse: when m is preceded by i, make m wide
-    sub i' m by m.wide;
-    # When m is preceded by l, make m wide
-    sub l' m by m.wide;
-    # When w is preceded by i, make w wide
-    sub i' w by w.wide;
-    # When w is preceded by l, make w wide
-    sub l' w by w.wide;
+    # m and w go wide after a letter, before i or l
+    sub @CTX m' i by m.wide;
+    sub @CTX m' l by m.wide;
+    sub @CTX w' i by w.wide;
+    sub @CTX w' l by w.wide;
+
+    # i and l go narrow after a wide m or w
+    sub m.wide i' by i.narrow;
+    sub m.wide l' by l.narrow;
+    sub w.wide i' by i.narrow;
+    sub w.wide l' by l.narrow;
+
+    # i and l go narrow after a plain m or w (m or w at line start stays)
+    sub m i' by i.narrow;
+    sub m l' by l.narrow;
+    sub w i' by i.narrow;
+    sub w l' by l.narrow;
+
+    # i and l go narrow before m or w
+    sub i' m by i.narrow;
+    sub i' w by i.narrow;
+    sub l' m by l.narrow;
+    sub l' w by l.narrow;
 } calt;
 """
 
