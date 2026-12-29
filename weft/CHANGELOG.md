@@ -3,6 +3,25 @@
 Notes for the integration session. The root `CHANGELOG.md` is not
 changed by the Weft sessions.
 
+## 0.300 (Weft 0.3, unreleased)
+
+### Added
+
+- Texture healing: the calt feature (on by default) swaps m and w to
+  their wide forms (m.wide, w.wide) and i and l to their narrow forms
+  (i.narrow, l.narrow) when adjacent to each other. Every healing
+  glyph keeps advance 750 (the 12-unit grid). The wide forms extend
+  62.5 units to the right. The narrow forms keep the width of i and l.
+  They stand 62.5 units further right. The swap never crosses a space.
+  m and w never change at the start of a line. i and l can change there.
+
+### Fixed
+
+- The dot of the i and the j touched its stem at Black (gap 0) and came
+  close at ExtraBold (16 units). Above Regular the gap now falls in a
+  straight line with the stroke width. It is 78 units at Regular and 31
+  at Black. Up to Regular the dot does not move.
+
 ## 0.200 (Weft 0.2)
 
 ### Changed
