@@ -307,6 +307,7 @@ def test_dot_gap_follows_the_weight_curve(glyph_name, style):
     two, gap = _dot_gap(boxes)
     assert two, f"{glyph_name} at {style}: no separate dot contour (one shape)"
     expected = EXPECTED_DOT_GAP[STYLE_WEIGHT[style]]
+    # The expected values are rounded to whole units, and so are both box edges.
     assert abs(gap - expected) <= 2, \
         f"{glyph_name} at {style}: dot gap {gap}, expected about {expected}"
 
@@ -325,6 +326,7 @@ def test_dot_gap_equals_main_up_to_regular(glyph_name, style):
     boxes = _contour_boxes(ttf.getGlyphSet()[glyph_name])
     two, gap = _dot_gap(boxes)
     assert two, f"{glyph_name} at {style}: no separate dot contour (one shape)"
+    # Both box edges are rounded to whole units: at most 0.5 each.
     assert abs(gap - main_gap) <= 1, \
         f"{glyph_name} at {style}: dot gap {gap}, main has {main_gap:.1f}"
 
@@ -357,6 +359,7 @@ def test_variable_dot_gap_matches_static(glyph_name, wght):
     var_boxes = _contour_boxes(inst.getGlyphSet()[glyph_name])
     _, static_gap = _dot_gap(static_boxes)
     _, var_gap = _dot_gap(var_boxes)
+    # Two gaps from two rounded box edges each: at most 4 x 0.5 units.
     assert abs(var_gap - static_gap) <= 2, \
         f"{glyph_name} at wght {wght}: variable gap {var_gap}, static {static_gap}"
 
@@ -400,6 +403,7 @@ def test_combining_mark_attaches_to_the_narrow_form(base, alt, text):
     x_off, y_off = swap_off[2]
     assert (x_off, y_off) != (0, 0), \
         f"no mark attachment to {alt} (offset 0, 0): the mark falls back to basic positioning"
+    # The font stores whole units, so 62.5 is rounded in both anchors and in the advance.
     assert abs(x_off - 62.5) <= 2, \
         f"{alt}: mark x offset {x_off}, expected 62.5 (the anchor did not move with the shape)"
     assert abs(y_off) <= 2, f"{alt}: mark y offset {y_off}, expected 0"
