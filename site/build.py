@@ -53,12 +53,13 @@ ROOT = SITE.parent
 
 REPO_URL = "https://github.com/machine-made/type"
 RELEASE_VERSION = "0.2.0"
-RELEASES = {fam: f"{REPO_URL}/releases/tag/{fam}-v{RELEASE_VERSION}"
-            for fam in ("weft", "sans", "heddle", "warp")}
+RELEASE_VERSIONS = {"weft": "0.2.0", "sans": "0.2.0", "heddle": "0.2.0", "warp": "0.3.0"}
+RELEASES = {fam: f"{REPO_URL}/releases/tag/{fam}-v{RELEASE_VERSIONS[fam]}"
+            for fam in RELEASE_VERSIONS}
 # Files of a release: the zip holds every font file, SHA256SUMS lists their hashes.
-RELEASE_ZIPS = {fam: f"{REPO_URL}/releases/download/{fam}-v{RELEASE_VERSION}/machine-made-{fam}-{RELEASE_VERSION}.zip"
+RELEASE_ZIPS = {fam: f"{REPO_URL}/releases/download/{fam}-v{RELEASE_VERSIONS[fam]}/machine-made-{fam}-{RELEASE_VERSIONS[fam]}.zip"
                 for fam in RELEASES}
-RELEASE_SUMS = {fam: f"{REPO_URL}/releases/download/{fam}-v{RELEASE_VERSION}/SHA256SUMS"
+RELEASE_SUMS = {fam: f"{REPO_URL}/releases/download/{fam}-v{RELEASE_VERSIONS[fam]}/SHA256SUMS"
                 for fam in RELEASES}
 
 # Font files per family, in fonts/<family>/webfonts/. Every role is
@@ -94,13 +95,14 @@ FAMILIES = {
         "licence": ROOT / "heddle" / "OFL.txt",
         "planned_axes": {"wght": [100, 400, 900], "wdth": [70, 100, 140]},
     },
-    # Warp 0.2 is six static fonts; "vf" is the Regular (the pages read
-    # its character map). The variable font comes in the next release.
+    # Warp 0.3 includes two variable text fonts and retains six static styles.
     "warp": {
         "dir": ROOT / "fonts" / "warp" / "webfonts",
         "files": {
-            "vf": "MachineMadeWarp-Regular.woff2",
-            "italic": "MachineMadeWarp-Italic.woff2",
+            "vf": "../vf/MachineMadeWarp[wght].woff2",
+            "italic": "../vf/MachineMadeWarp-Italic[wght].woff2",
+            "regular": "MachineMadeWarp-Regular.woff2",
+            "staticitalic": "MachineMadeWarp-Italic.woff2",
             "bold": "MachineMadeWarp-Bold.woff2",
             "bolditalic": "MachineMadeWarp-BoldItalic.woff2",
             "display": "MachineMadeWarpDisplay-Regular.woff2",
@@ -136,6 +138,10 @@ def select_fonts() -> dict:
             files[role] = path
         if not spec["licence"].is_file():
             raise BuildError(f"Font licence not found: {spec['licence']}.")
+        if fam == "warp":
+            with TTFont(files["regular"]) as math_font:
+                if "MATH" not in math_font:
+                    raise BuildError(f"Warp Math font has no MATH table: {files['regular']}")
         # Copy every webfont of the family, also the ones the pages do not use.
         extra = sorted(p for p in spec["dir"].glob("*.woff2") if p not in files.values())
         chosen[fam] = {"files": files, "extra": extra, "licence": spec["licence"]}
@@ -421,12 +427,11 @@ def font_face_css(chosen: dict, info: dict) -> str:
         f"font-weight:{sh_w[0]:g} {sh_w[2]:g};font-stretch:{sh_d[0]:g}% {sh_d[2]:g}%;"
         "font-style:normal;font-display:swap}"
     )
-    # Warp: six static fonts in two families. Text: Regular, Italic, Bold,
-    # Bold Italic (opsz 10). Display: Regular, Italic (opsz 60).
+    # Warp: variable Roman and Italic text; static Regular for MathML and static Display faces.
     wf = chosen["warp"]["files"]
     for fam_name, role, weight, style in (
-        ("mm Warp", "vf", 400, "normal"), ("mm Warp", "italic", 400, "italic"),
-        ("mm Warp", "bold", 700, "normal"), ("mm Warp", "bolditalic", 700, "italic"),
+        ("mm Warp", "vf", "300 700", "normal"), ("mm Warp", "italic", "300 700", "italic"),
+        ("mm Warp Math", "regular", 400, "normal"),
         ("mm Warp Display", "display", 400, "normal"), ("mm Warp Display", "displayitalic", 400, "italic"),
     ):
         out.append(
@@ -518,6 +523,7 @@ def build(out: Path, facts_file: Path | None = None, save_facts: Path | None = N
         "SANS_RELEASE": RELEASES["sans"],
         "HEDDLE_RELEASE": RELEASES["heddle"],
         "WARP_RELEASE": RELEASES["warp"],
+        "WARP_RELEASE_VERSION": RELEASE_VERSIONS["warp"],
         "RELEASE_VERSION": RELEASE_VERSION,
         "WEFT_ZIP": RELEASE_ZIPS["weft"],
         "SANS_ZIP": RELEASE_ZIPS["sans"],
