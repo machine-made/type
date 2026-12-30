@@ -284,6 +284,11 @@ def readability() -> dict:
         meta["reference_cer"] = float(ref["cer_mean"])
         meta["reference_font"] = "DejaVu Sans Mono"
     gate = raw.get("gate") or {}
+    try:
+        meta["lookalike_cer"] = float(raw["weft"]["lookalikes"]["FRAG 0"]["cer"])
+        meta["reference_lookalike_cer"] = float(gate["reference_lookalike_cer"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise BuildError(f"Missing or invalid look-alike error rate in {READABILITY}.") from exc
     if isinstance(gate.get("pass"), bool):
         meta["gate_pass"] = gate["pass"]
     return {"status": "ok", "rows": rows, "meta": meta}
@@ -543,6 +548,8 @@ def build(out: Path, facts_file: Path | None = None, save_facts: Path | None = N
         "HEDDLE_WIDTH_ROWS": heddle_rows("wdth", heddle_widths, "Grotesk 1958", '"wght" 700'),
         "HEDDLE_WEIGHT_ROWS": heddle_rows("wght", HEDDLE_WEIGHTS, "Hamburgefonstiv", '"wdth" 100'),
         "WEFT_VERSION": html.escape(short_version(info["weft"])),
+        "WEFT_LOOKALIKE_CER": f"{report['meta']['lookalike_cer']:.3f}",
+        "REFERENCE_LOOKALIKE_CER": f"{report['meta']['reference_lookalike_cer']:.3f}",
         "SANS_VERSION": html.escape(short_version(info["sans"])),
         "WEFT_CHAR_COUNT": info["weft"]["char_count"],
         "SANS_CHAR_COUNT": info["sans"]["char_count"],
