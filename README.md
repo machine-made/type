@@ -29,10 +29,10 @@ Specimen site: <https://machine-made.github.io/type/>
 
 | Family | Release | Contents |
 | --- | --- | --- |
-| machine-made Weft 0.2 | [weft-v0.2.0](https://github.com/machine-made/type/releases/tag/weft-v0.2.0) | Variable TTF and WOFF2 (FRAG wght), 2 static WOFF2 (Bold, Regular), zip, checksums, readability report |
-| machine-made Sans 0.2 | [sans-v0.2.0](https://github.com/machine-made/type/releases/tag/sans-v0.2.0) | 2 variable TTF, 14 static TTF and OTF (hinted), WOFF2 |
-| machine-made Heddle 0.2 | [heddle-v0.2.0](https://github.com/machine-made/type/releases/tag/heddle-v0.2.0) | Variable TTF and WOFF2 (wdth wght), 2 static WOFF2 (Bold, Regular), zip, checksums |
-| machine-made Warp 0.3 | [warp-v0.3.0](https://github.com/machine-made/type/releases/tag/warp-v0.3.0) | 6 static TTF and WOFF2 (text and Display), 2 variable TTF and WOFF2 (wght 300 to 700), zip, checksums, readability report |
+| machine-made Weft 0.2 | [weft-v0.2.0](https://github.com/machine-made/type/releases/tag/weft-v0.2.0) | Variable TTF and WOFF2, 9 static TTF and 9 static OTF (Thin, ExtraLight, Light, Regular, Medium, SemiBold, Bold, ExtraBold, Black) in the zip, 2 static WOFF2 (Bold, Regular), zip, checksums, readability report |
+| machine-made Sans 0.2 | [sans-v0.2.0](https://github.com/machine-made/type/releases/tag/sans-v0.2.0) | 2 variable TTF and WOFF2, 14 static TTF and 14 static OTF (hinted) in the zip |
+| machine-made Heddle 0.2 | [heddle-v0.2.0](https://github.com/machine-made/type/releases/tag/heddle-v0.2.0) | Variable TTF and WOFF2, 11 static TTF (Thin, ExtraLight, Light, Regular, Medium, SemiBold, Bold, ExtraBold, Black, CompressedBold, ExtendedBold) in the zip, 2 static WOFF2 (Bold, Regular), zip, checksums |
+| machine-made Warp 0.3 | [warp-v0.3.0](https://github.com/machine-made/type/releases/tag/warp-v0.3.0) | 6 static TTF and 6 static OTF (text and Display) in the zip, 6 static WOFF2, 2 variable TTF and WOFF2 (weights 300 to 700), zip, checksums, readability report |
 
 The same files are in this repository in `fonts/weft/`,
 `fonts/sans/`, `fonts/heddle/` and `fonts/warp/`. Each release has build provenance attestations: check a
