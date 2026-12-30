@@ -9,6 +9,14 @@ Each family keeps its own changelog:
 
 Release tags: `weft-vX.Y.Z`, `sans-vX.Y.Z`, `heddle-vX.Y.Z`, `warp-vX.Y.Z`, `site-vX.Y.Z`.
 
+## Weft 0.3.0 and specimen site 0.4.0
+
+- Added [Weft texture healing](weft/RELEASE-NOTES-0.3.md) and a
+  side-by-side comparison of the two settings on the specimen page.
+- Added Warp variable fonts to the site alongside the six static styles.
+- Fixed the download labels to show each family's release version.
+- Fixed the Weft page to read both error rates from the OCR report.
+
 ## 2026-10-28: Sans 0.2
 
 - machine-made Sans 0.2.0 (font version 0.200): italic Cyrillic, OTF

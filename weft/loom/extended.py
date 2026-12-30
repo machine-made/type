@@ -29,6 +29,11 @@ the SIL Open Font License 1.1 (see weft/OFL.txt), Reserved Font Name
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
+type Point = tuple[float, float]
+type Stroke = tuple[str, Sequence[Point]]
+
 
 def OCT(x0: float, x1: float, y0: float, y1: float, c: float) -> list[tuple[float, float]]:
     """Return a closed octagon centre line (first point not repeated)."""
@@ -36,7 +41,7 @@ def OCT(x0: float, x1: float, y0: float, y1: float, c: float) -> list[tuple[floa
             (x1, y1 - c), (x1, y0 + c), (x1 - c, y0), (x0 + c, y0)]
 
 
-def _move(pts, dx: float = 0.0, dy: float = 0.0):
+def _move(pts: Sequence[Point], dx: float = 0.0, dy: float = 0.0) -> list[Point]:
     return [(round(x + dx, 4), round(y + dy, 4)) for x, y in pts]
 
 
@@ -455,6 +460,58 @@ ALTERNATES = {
         ("open", [(2, 11.5), (4, 11.5), (4, 1.6), (5.6, 0), (7.4, 0)]),
     ],
 }
+
+
+def _shift_strokes(strokes: Sequence[Stroke], dx: float) -> list[Stroke]:
+    """Move a centre-line drawing without changing its advance."""
+    return [(kind, _move(points, dx)) for kind, points in strokes]
+
+
+def _widen_strokes(strokes: Sequence[Stroke]) -> list[Stroke]:
+    """Open the right half of a 7-unit drawing by one design unit."""
+    return [(kind, [(round(x + max(0, x - 3.5) / 3.5, 4), y)
+                    for x, y in points]) for kind, points in strokes]
+
+
+ALTERNATES.update({
+    "M.wide": _widen_strokes([
+        ("open", [(0, 0), (0, 11), (3.5, 5.2), (7, 11), (7, 0)]),
+    ]),
+    "W.wide": _widen_strokes([
+        ("open", [(0, 11), (1.2, 0), (2.2, 0), (3.5, 7),
+                  (4.8, 0), (5.8, 0), (7, 11)]),
+    ]),
+    "ae.wide": _widen_strokes(STROKES_EXT["æ"]),
+    "oe.wide": _widen_strokes(STROKES_EXT["œ"]),
+})
+
+for _name, _strokes in {
+    "j": [("open", [(1.5, 8), (4.5, 8), (4.5, -1.5),
+                     (2.5, -3.5), (0.5, -3.5)]), ("dot", [(4.5, 10.6)])],
+    "r": [("open", [(0.5, 0), (0.5, 8), (4.9, 8), (6.5, 6.4)])],
+    "t": [("open", [(2.5, 10.6), (2.5, 2), (4.5, 0), (6.2, 0)]),
+          ("open", [(0.5, 8), (5.8, 8)])],
+    "f": [("open", [(6.2, 11.5), (4, 11.5), (2.5, 10), (2.5, 0)]),
+          ("open", [(0.5, 8), (5.8, 8)])],
+    "I": [("open", [(0.5, 11), (6.5, 11)]),
+          ("open", [(3.5, 11), (3.5, 0)]),
+          ("open", [(0.5, 0), (6.5, 0)])],
+    "J": [("open", [(2.5, 11), (6.5, 11), (6.5, 2.5),
+                     (4, 0), (0.5, 0)])],
+    "one": [("open", [(0.5, 8.2), (3.5, 11), (3.5, 0)]),
+            ("open", [(0.8, 0), (6.2, 0)])],
+    "period": [("dot", [(3.5, 0)])],
+    "comma": [("open", [(3.6, 0.5), (3.6, 0), (2.4, -2)])],
+    "colon": [("dot", [(3.5, 0)]), ("dot", [(3.5, 6.8)])],
+    "semicolon": [("open", [(3.6, 0.5), (3.6, 0), (2.4, -2)]),
+                  ("dot", [(3.5, 6.8)])],
+    "quotesingle": [("open", [(3.5, 11), (3.5, 8.6)])],
+    # Keep the two strokes three units apart, wider than the Black stroke.
+    "quotedbl": [("open", [(2.0, 11), (2.0, 8.6)]),
+                  ("open", [(5.0, 11), (5.0, 8.6)])],
+}.items():
+    ALTERNATES[f"{_name}.narrow"] = _shift_strokes(_strokes, 1.0)
+
 FEATURES = """languagesystem DFLT dflt;
 languagesystem latn dflt;
 
@@ -473,37 +530,54 @@ feature ss01 {
     sub zero by zero.ss01;
 } ss01;
 
-# Texture healing: m and w take wide forms, i and l take narrow forms
-# when adjacent to each other. The swap never crosses a space. m and w
-# never change at the start of a line (they need a letter before them);
-# i and l can change at the start of a line.
-@CTX = [a b c d e f g h i j k l m n o p q r s t u v w x y z
-        m.wide w.wide i.narrow l.narrow];
+# A wide form needs a previous glyph and a following narrow candidate.
+# Narrow forms follow or precede a wide candidate.
+# Spaces are absent from every context class.
+@CTX = [HEALING_CONTEXT];
+@NARROW_BASE = [i l j r t f I J one period comma colon semicolon quotesingle quotedbl];
+@WIDE_BASE = [m w M W ae oe];
+@WIDE_PREV = [m w M W ae oe m.wide w.wide M.wide W.wide ae.wide oe.wide];
 
 feature calt {
-    # m and w go wide after a letter, before i or l
-    sub @CTX m' i by m.wide;
-    sub @CTX m' l by m.wide;
-    sub @CTX w' i by w.wide;
-    sub @CTX w' l by w.wide;
+    lookupflag IgnoreMarks;
+    sub @CTX m' @NARROW_BASE by m.wide;
+    sub @CTX w' @NARROW_BASE by w.wide;
+    sub @CTX M' @NARROW_BASE by M.wide;
+    sub @CTX W' @NARROW_BASE by W.wide;
+    sub @CTX ae' @NARROW_BASE by ae.wide;
+    sub @CTX oe' @NARROW_BASE by oe.wide;
 
-    # i and l go narrow after a wide m or w
-    sub m.wide i' by i.narrow;
-    sub m.wide l' by l.narrow;
-    sub w.wide i' by i.narrow;
-    sub w.wide l' by l.narrow;
+    sub @WIDE_PREV i' by i.narrow;
+    sub @WIDE_PREV l' by l.narrow;
+    sub @WIDE_PREV j' by j.narrow;
+    sub @WIDE_PREV r' by r.narrow;
+    sub @WIDE_PREV t' by t.narrow;
+    sub @WIDE_PREV f' by f.narrow;
+    sub @WIDE_PREV I' by I.narrow;
+    sub @WIDE_PREV J' by J.narrow;
+    sub @WIDE_PREV one' by one.narrow;
+    sub @WIDE_PREV period' by period.narrow;
+    sub @WIDE_PREV comma' by comma.narrow;
+    sub @WIDE_PREV colon' by colon.narrow;
+    sub @WIDE_PREV semicolon' by semicolon.narrow;
+    sub @WIDE_PREV quotesingle' by quotesingle.narrow;
+    sub @WIDE_PREV quotedbl' by quotedbl.narrow;
 
-    # i and l go narrow after a plain m or w (m or w at line start stays)
-    sub m i' by i.narrow;
-    sub m l' by l.narrow;
-    sub w i' by i.narrow;
-    sub w l' by l.narrow;
-
-    # i and l go narrow before m or w
-    sub i' m by i.narrow;
-    sub i' w by i.narrow;
-    sub l' m by l.narrow;
-    sub l' w by l.narrow;
+    sub i' @WIDE_BASE by i.narrow;
+    sub l' @WIDE_BASE by l.narrow;
+    sub j' @WIDE_BASE by j.narrow;
+    sub r' @WIDE_BASE by r.narrow;
+    sub t' @WIDE_BASE by t.narrow;
+    sub f' @WIDE_BASE by f.narrow;
+    sub I' @WIDE_BASE by I.narrow;
+    sub J' @WIDE_BASE by J.narrow;
+    sub one' @WIDE_BASE by one.narrow;
+    sub period' @WIDE_BASE by period.narrow;
+    sub comma' @WIDE_BASE by comma.narrow;
+    sub colon' @WIDE_BASE by colon.narrow;
+    sub semicolon' @WIDE_BASE by semicolon.narrow;
+    sub quotesingle' @WIDE_BASE by quotesingle.narrow;
+    sub quotedbl' @WIDE_BASE by quotedbl.narrow;
 } calt;
 """
 
@@ -801,7 +875,9 @@ CELL = 12.0  # the advance in design units
 # Letters with an ascender: marks above go over the ascender.
 _ASCENDERS = set("bdhklt")
 # Letters that carry the mark anchors.
-ANCHOR_BASES = [chr(c) for c in range(0x41, 0x5B)] + [chr(c) for c in range(0x61, 0x7B)] + ['ı', 'ȷ']
+ANCHOR_BASES = ([chr(c) for c in range(0x41, 0x5B)]
+                + [chr(c) for c in range(0x61, 0x7B)]
+                + ['ı', 'ȷ', 'æ', 'œ', '1', '.', ',', ':', ';', "'", '"'])
 
 # The healing alternates carry the mark anchors of their base letter,
 # moved with the shape: the wide forms stand 0.5 design units (31.25
@@ -810,6 +886,15 @@ ANCHOR_BASES = [chr(c) for c in range(0x41, 0x5B)] + [chr(c) for c in range(0x61
 ANCHOR_ALTERNATES = {
     "m.wide": ("m", 0.5), "w.wide": ("w", 0.5),
     "i.narrow": ("i", 1.0), "l.narrow": ("l", 1.0),
+    "M.wide": ("M", 0.5), "W.wide": ("W", 0.5),
+    "ae.wide": ("æ", 0.5), "oe.wide": ("œ", 0.5),
+    "j.narrow": ("j", 1.0), "r.narrow": ("r", 1.0),
+    "t.narrow": ("t", 1.0), "f.narrow": ("f", 1.0),
+    "I.narrow": ("I", 1.0), "J.narrow": ("J", 1.0),
+    "one.narrow": ("1", 1.0), "period.narrow": (".", 1.0),
+    "comma.narrow": (",", 1.0), "colon.narrow": (":", 1.0),
+    "semicolon.narrow": (";", 1.0), "quotesingle.narrow": ("'", 1.0),
+    "quotedbl.narrow": ('"', 1.0),
 }
 
 
