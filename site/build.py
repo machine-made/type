@@ -35,6 +35,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -283,12 +284,20 @@ def readability() -> dict:
     if isinstance(ref.get("cer_mean"), (int, float)):
         meta["reference_cer"] = float(ref["cer_mean"])
         meta["reference_font"] = "DejaVu Sans Mono"
+    for family, sample, key in (
+        ("weft", "FRAG 0", "lookalike_cer"),
+        ("reference", "static", "reference_lookalike_cer"),
+    ):
+        try:
+            value = raw[family]["lookalikes"][sample]["cer"]
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise TypeError
+            if not math.isfinite(value) or value < 0:
+                raise ValueError
+        except (KeyError, TypeError, ValueError, OverflowError) as exc:
+            raise BuildError(f"Missing or invalid {family} look-alike error rate in {READABILITY}.") from exc
+        meta[key] = float(value)
     gate = raw.get("gate") or {}
-    try:
-        meta["lookalike_cer"] = float(raw["weft"]["lookalikes"]["FRAG 0"]["cer"])
-        meta["reference_lookalike_cer"] = float(gate["reference_lookalike_cer"])
-    except (KeyError, TypeError, ValueError) as exc:
-        raise BuildError(f"Missing or invalid look-alike error rate in {READABILITY}.") from exc
     if isinstance(gate.get("pass"), bool):
         meta["gate_pass"] = gate["pass"]
     return {"status": "ok", "rows": rows, "meta": meta}
