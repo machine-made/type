@@ -35,6 +35,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -283,6 +284,19 @@ def readability() -> dict:
     if isinstance(ref.get("cer_mean"), (int, float)):
         meta["reference_cer"] = float(ref["cer_mean"])
         meta["reference_font"] = "DejaVu Sans Mono"
+    for family, sample, key in (
+        ("weft", "FRAG 0", "lookalike_cer"),
+        ("reference", "static", "reference_lookalike_cer"),
+    ):
+        try:
+            value = raw[family]["lookalikes"][sample]["cer"]
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise TypeError
+            if not math.isfinite(value) or value < 0:
+                raise ValueError
+        except (KeyError, TypeError, ValueError, OverflowError) as exc:
+            raise BuildError(f"Missing or invalid {family} look-alike error rate in {READABILITY}.") from exc
+        meta[key] = float(value)
     gate = raw.get("gate") or {}
     if isinstance(gate.get("pass"), bool):
         meta["gate_pass"] = gate["pass"]
@@ -543,6 +557,8 @@ def build(out: Path, facts_file: Path | None = None, save_facts: Path | None = N
         "HEDDLE_WIDTH_ROWS": heddle_rows("wdth", heddle_widths, "Grotesk 1958", '"wght" 700'),
         "HEDDLE_WEIGHT_ROWS": heddle_rows("wght", HEDDLE_WEIGHTS, "Hamburgefonstiv", '"wdth" 100'),
         "WEFT_VERSION": html.escape(short_version(info["weft"])),
+        "WEFT_LOOKALIKE_CER": f"{report['meta']['lookalike_cer']:.3f}",
+        "REFERENCE_LOOKALIKE_CER": f"{report['meta']['reference_lookalike_cer']:.3f}",
         "SANS_VERSION": html.escape(short_version(info["sans"])),
         "WEFT_CHAR_COUNT": info["weft"]["char_count"],
         "SANS_CHAR_COUNT": info["sans"]["char_count"],
