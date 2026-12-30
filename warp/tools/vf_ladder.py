@@ -1010,6 +1010,7 @@ def run_slope(
     reuse_aligned_sources: bool = False,
     on_correction: Callable[[list[Record]], None] | None = None,
     release_proof: Record | None = None,
+    first_attempt: int = 0,
 ) -> tuple[Record, list[Record], Path]:
     slope = "Italic" if italic else "Roman"
     weights = list(B.MASTER_WEIGHTS)
@@ -1030,7 +1031,8 @@ def run_slope(
         key: None for key in ("SKIP", "INFO", "PASS", "WARN", "FAIL", "FATAL", "ERROR")
     }
     findings = []
-    for attempt in range(9) if executable else ():
+    for inspection in range(9) if executable else ():
+        attempt = first_attempt + inspection
         try:
             counts, findings = inspect_font(executable, path, out, slope)
         except RuntimeError as error:
@@ -1040,7 +1042,7 @@ def run_slope(
             print(f"Fontspector {slope}: incomplete: {error}", flush=True)
             break
         starts = [row for row in findings if row["kind"] == "start_point"]
-        if not starts or attempt == 8:
+        if not starts or inspection == 8:
             break
         changes = worker_process(correct_slope, starts, weights, italic, out, attempt)
         corrections.extend(changes)
@@ -1245,6 +1247,10 @@ def main(argv: list[str] | None = None) -> int:
                     out,
                     None if args.skip_fontspector else args.fontspector,
                     reuse_aligned_sources=True,
+                    first_attempt=max(
+                        (row["attempt"] for row in saved_corrections), default=-1
+                    )
+                    + 1,
                     on_correction=functools.partial(
                         checkpoint_corrections, report, old_style, italic, out
                     ),

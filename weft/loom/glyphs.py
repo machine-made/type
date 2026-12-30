@@ -45,6 +45,37 @@ def stroke_width(wght: float) -> float:
     return 0.6 + (wght - 100) / 800 * 2.0
 
 
+# The dot centre of the i and j strokes (the only two dots at this height).
+# The square dot has side = stroke width and the stem top is 8 + w/2, so
+# at the sketch's fixed 10.6 centre the gap is DOT_Y - x_height - w, which
+# reaches 0 (the dot touches the stem) at Black (w = 2.6).
+#
+# Up to Regular (wght 400) the dot sits exactly where main puts it.
+# Above Regular the gap falls in a straight line with the stroke width,
+# from GAP_REGULAR at Regular to GAP_BLACK at Black. All values are in
+# design units (1 design unit = 62.5 font units, 12 per em of 750).
+DOT_Y = 10.6          # design units above the baseline (sketch 0.1)
+GAP_REGULAR = 1.25    # design units (= 78.125 font units), main's gap at Regular
+GAP_BLACK = 0.496     # design units (= 31 font units) at Black
+_W_REGULAR = stroke_width(400.0)
+_W_BLACK = stroke_width(900.0)
+
+
+def dot_gap(w: float) -> float:
+    """Return the gap between the stem top and the dot bottom, in design units."""
+    if w <= _W_REGULAR:
+        return DOT_Y - METRICS["x_height"] - w  # exactly main's gap
+    t = (w - _W_REGULAR) / (_W_BLACK - _W_REGULAR)
+    return GAP_REGULAR + t * (GAP_BLACK - GAP_REGULAR)
+
+
+def dot_centre(y: float, width: float) -> float:
+    """Return the dot centre for a dot at nominal height y and stroke width width."""
+    if abs(y - DOT_Y) > 1e-9:
+        return y
+    return METRICS["x_height"] + width + dot_gap(width)
+
+
 # Characters in each build phase. Phase 1: one master, a-z, A-Z, 0-9.
 PHASE1_CHARS = (
     "abcdefghijklmnopqrstuvwxyz"

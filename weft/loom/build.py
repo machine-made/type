@@ -269,6 +269,7 @@ FEATURE_WRITERS = [{"class": "MarkFeatureWriter"}, {"class": "GdefFeatureWriter"
 def categories() -> dict[str, str]:
     """Return the GDEF classes: marks and the bases that carry anchors."""
     cats = {glyph_name(ch): "base" for ch in ext.ANCHOR_BASES}
+    cats.update({name: "base" for name in ext.ANCHOR_ALTERNATES})
     cats.update({name: "mark" for name in mark_names()})
     return dict(sorted(cats.items()))
 
@@ -279,6 +280,10 @@ def add_mark_anchors(font: ufoLib2.Font, w: float) -> None:
         g = font[glyph_name(ch)]
         for name, (x, y) in ext.base_anchors(ch, w).items():
             g.anchors.append(UfoAnchor(u(x + BOX), u(y), name=name))
+    for name, (base, dx) in ext.ANCHOR_ALTERNATES.items():
+        g = font[name]
+        for an, (x, y) in ext.base_anchors(base, w).items():
+            g.anchors.append(UfoAnchor(u(x + dx + BOX), u(y), name=an))
     for ch in ext.COMBINING:
         name, (x, y) = ext.mark_anchor(ch, w)
         font[glyph_name(ch)].anchors.append(UfoAnchor(u(x + BOX), u(y), name=f"_{name}"))

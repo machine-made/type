@@ -40,7 +40,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, features
 
 PARAGRAPH = (
     "Every result a machine hands you has been checked by another machine. "
@@ -91,7 +91,15 @@ def lookalike_text() -> str:
 
 
 def render(font_path: str, lines: list[str], size: int, axes: dict | None) -> Image.Image:
-    font = ImageFont.truetype(font_path, size)
+    if not features.check("raqm"):
+        raise SystemExit(
+            "Pillow has no Raqm (features.check('raqm') is false): OpenType "
+            "features (calt) would not apply and the render would silently "
+            "fall back to basic layout. Install the system libraries "
+            "libraqm0 and libfribidi0 (or a Pillow wheel that bundles Raqm) "
+            "and run again."
+        )
+    font = ImageFont.truetype(font_path, size, layout_engine=ImageFont.Layout.RAQM)
     if axes:
         names = [a["name"] if isinstance(a["name"], str) else a["name"].decode()
                  for a in font.get_variation_axes()]

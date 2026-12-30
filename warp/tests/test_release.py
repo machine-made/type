@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Exercise the release archive and reject missing or altered variable fonts."""
 
+from __future__ import annotations
+
 import hashlib
 import json
 import shutil
@@ -8,13 +10,17 @@ import subprocess
 import sys
 import zipfile
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
+
+if TYPE_CHECKING:
+    from vf_ladder import Record
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def package(root, out):
+def package(root: Path, out: Path) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [
             "bash",
@@ -30,7 +36,7 @@ def package(root, out):
 
 
 @pytest.fixture(scope="module")
-def readability_report(tmp_path_factory):
+def readability_report(tmp_path_factory: pytest.TempPathFactory) -> Path:
     report = tmp_path_factory.mktemp("ocr") / "readability.json"
     subprocess.run(
         [
@@ -48,7 +54,7 @@ def readability_report(tmp_path_factory):
     return report
 
 
-def test_release_archive(tmp_path, readability_report):
+def test_release_archive(tmp_path: Path, readability_report: Path) -> None:
     out = tmp_path / "release"
     out.mkdir()
     shutil.copy2(readability_report, out / "readability.json")
@@ -89,7 +95,9 @@ def test_release_archive(tmp_path, readability_report):
 
 
 @pytest.mark.parametrize("damage", ["missing", "hash", "web", "ladder"])
-def test_release_rejects_damaged_variable_font(tmp_path, damage, readability_report):
+def test_release_rejects_damaged_variable_font(
+    tmp_path: Path, damage: str, readability_report: Path
+) -> None:
     root = tmp_path / "tree"
     for rel in ("fonts/warp", "proofs/warp", "warp"):
         # The fonts and proofs are small compared with build intermediates.
@@ -130,7 +138,9 @@ def test_release_rejects_damaged_variable_font(tmp_path, damage, readability_rep
 
 
 @pytest.mark.parametrize("passed", [True, False])
-def test_clean_measurement_preserves_inspected_proofs(tmp_path, monkeypatch, passed):
+def test_clean_measurement_preserves_inspected_proofs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, passed: bool
+) -> None:
     sys.path.insert(0, str(ROOT / "warp/tools"))
     import vf_ladder
 
@@ -140,7 +150,9 @@ def test_clean_measurement_preserves_inspected_proofs(tmp_path, monkeypatch, pas
     monkeypatch.setattr(vf_ladder, "PROOFS", proofs)
     seen = []
 
-    def measure(italic, folder, executable, release_proof):
+    def measure(
+        italic: bool, folder: Path, executable: str | None, release_proof: Record
+    ) -> tuple[Record, list[Record], Path]:
         assert executable is None
         seen.append(release_proof)
         path = folder / f"test-{italic}.ttf"

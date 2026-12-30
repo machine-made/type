@@ -13,7 +13,9 @@ Tesseract (it reads best at about 30 px x-height), runs Tesseract OCR
 divided by the length of the true text, after normalising whitespace.
 
 The reference is DejaVu Serif (Book for Regular, Italic for Italic), set
-the same way.
+the same way. The tool asks fontconfig (fc-match) for the installed files.
+Without them it downloads the DejaVu 2.37 release once into warp/build/
+and checks the SHA-256 of each file.
 
 Gate (--gate): for Regular and for Italic, the mean CER of Warp over the
 three sizes must not be more than the mean CER of the reference plus
@@ -25,11 +27,16 @@ Apache-2.0.
 from __future__ import annotations
 
 import argparse
+import hashlib
+import http.client
+import io
 import json
 import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.request
+import zipfile
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -55,10 +62,55 @@ UPSCALE = 3
 # as a comma, f as t, and the fi and fl ligatures as h and H at 10 px.
 # The margin stops a regression; it does not prove parity.
 MARGIN = 0.03
+# Style: (fontconfig style, file name, SHA-256 of the file in release 2.37).
 REFERENCE = {
-    "Regular": "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf",
-    "Italic": "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf",
+    "Regular": ("Book", "DejaVuSerif.ttf",
+                "42d1edeb7952f31b1f96d767ed7030b08a39e0c372b0071641518864e2bffb51"),
+    "Italic": ("Italic", "DejaVuSerif-Italic.ttf",
+               "2e39b1d50f90b933b00c7bb54a96afd3f86419b3d717c7cf202e36f2d4973e47"),
 }
+REFERENCE_URL = ("https://github.com/dejavu-fonts/dejavu-fonts/releases/download/"
+                 "version_2_37/dejavu-fonts-ttf-2.37.zip")
+CACHE = HERE.parent / "build" / "reference-fonts"
+
+
+def installed_font(style: str, name: str) -> str | None:
+    if shutil.which("fc-match") is None:
+        return None
+    cmd = ["fc-match", "-f", "%{file}", f"DejaVu Serif:style={style}"]
+    try:
+        path = Path(subprocess.run(cmd, capture_output=True, text=True, check=True).stdout)
+    except (OSError, subprocess.CalledProcessError):
+        return None  # a broken fontconfig must not block the pinned fallback
+    # fc-match always answers, with another font when DejaVu Serif is absent.
+    return str(path) if path.name == name and path.is_file() else None
+
+
+def pinned_font(name: str, digest: str) -> str:
+    path = CACHE / name
+    if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == digest:
+        return str(path)
+    with urllib.request.urlopen(REFERENCE_URL, timeout=60) as response:
+        archive = zipfile.ZipFile(io.BytesIO(response.read()))
+    data = archive.read(f"dejavu-fonts-ttf-2.37/ttf/{name}")
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError(f"{name} from {REFERENCE_URL} has the wrong SHA-256")
+    CACHE.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+    return str(path)
+
+
+def reference_fonts() -> dict[str, str]:
+    fonts = {}
+    for key, (style, name, digest) in REFERENCE.items():
+        try:
+            fonts[key] = installed_font(style, name) or pinned_font(name, digest)
+        except (OSError, KeyError, ValueError, zipfile.BadZipFile, http.client.HTTPException) as error:
+            raise RuntimeError(
+                f"reference font {name} is not installed and the pinned download failed: {error}. "
+                "Install DejaVu Serif (fonts-dejavu on Debian and Ubuntu, ttf-dejavu on Arch)."
+            ) from error
+    return fonts
 
 
 def wrap(text: str, cols: int) -> list[str]:
@@ -130,13 +182,14 @@ def main(argv: list[str] | None = None) -> int:
     if shutil.which("tesseract") is None:
         print("Error: tesseract is not installed. Install tesseract-ocr.", file=sys.stderr)
         return 2
-    for p in REFERENCE.values():
-        if not Path(p).exists():
-            print(f"Error: reference font {p} is missing. Install fonts-dejavu-core.", file=sys.stderr)
-            return 2
+    try:
+        reference = reference_fonts()
+    except RuntimeError as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 2
     version = subprocess.run(["tesseract", "--version"], capture_output=True, text=True).stdout.split("\n")[0]
     warp = {"Regular": measure(args.regular), "Italic": measure(args.italic)}
-    ref = {k: measure(v) for k, v in REFERENCE.items()}
+    ref = {k: measure(v) for k, v in reference.items()}
     gate = {"margin": MARGIN, "checks": [], "pass": True}
     for k in ("Regular", "Italic"):
         limit = ref[k]["cer_mean"] + MARGIN

@@ -435,6 +435,25 @@ ALTERNATES = {
         ("closed", OCT(0.6, 6.4, 0, 11, 2.4)),
         ("dot", [(3.5, 5.5)]),
     ],
+    # Texture healing alternates: wide forms of m and w, narrow forms of i and l.
+    # The wide forms extend 1 design unit (62.5 font units) to the right.
+    # The narrow forms have the same width as i and l and stand 1 design
+    # unit (62.5 font units) further right.
+    "m.wide": [
+        ("open", [(0, 0), (0, 8), (2.5, 8), (3.5, 7), (3.5, 0)]),
+        ("open", [(3.5, 7), (4.5, 8), (6, 8), (8, 7), (8, 0)]),
+    ],
+    "w.wide": [
+        ("open", [(0, 8), (1.3, 0), (2.2, 0), (3.5, 5.4), (4.8, 0), (5.7, 0), (8, 8)]),
+    ],
+    "i.narrow": [
+        ("open", [(2.3, 8), (4.5, 8), (4.5, 0)]),
+        ("open", [(2, 0), (7, 0)]),
+        ("dot", [(4.5, 10.6)]),
+    ],
+    "l.narrow": [
+        ("open", [(2, 11.5), (4, 11.5), (4, 1.6), (5.6, 0), (7.4, 0)]),
+    ],
 }
 FEATURES = """languagesystem DFLT dflt;
 languagesystem latn dflt;
@@ -453,6 +472,39 @@ feature ss01 {
     };
     sub zero by zero.ss01;
 } ss01;
+
+# Texture healing: m and w take wide forms, i and l take narrow forms
+# when adjacent to each other. The swap never crosses a space. m and w
+# never change at the start of a line (they need a letter before them);
+# i and l can change at the start of a line.
+@CTX = [a b c d e f g h i j k l m n o p q r s t u v w x y z
+        m.wide w.wide i.narrow l.narrow];
+
+feature calt {
+    # m and w go wide after a letter, before i or l
+    sub @CTX m' i by m.wide;
+    sub @CTX m' l by m.wide;
+    sub @CTX w' i by w.wide;
+    sub @CTX w' l by w.wide;
+
+    # i and l go narrow after a wide m or w
+    sub m.wide i' by i.narrow;
+    sub m.wide l' by l.narrow;
+    sub w.wide i' by i.narrow;
+    sub w.wide l' by l.narrow;
+
+    # i and l go narrow after a plain m or w (m or w at line start stays)
+    sub m i' by i.narrow;
+    sub m l' by l.narrow;
+    sub w i' by i.narrow;
+    sub w l' by l.narrow;
+
+    # i and l go narrow before m or w
+    sub i' m by i.narrow;
+    sub i' w by i.narrow;
+    sub l' m by l.narrow;
+    sub l' w by l.narrow;
+} calt;
 """
 
 # Accent components. Marks with a lowercase and a capital form end in
@@ -750,6 +802,15 @@ CELL = 12.0  # the advance in design units
 _ASCENDERS = set("bdhklt")
 # Letters that carry the mark anchors.
 ANCHOR_BASES = [chr(c) for c in range(0x41, 0x5B)] + [chr(c) for c in range(0x61, 0x7B)] + ['ı', 'ȷ']
+
+# The healing alternates carry the mark anchors of their base letter,
+# moved with the shape: the wide forms stand 0.5 design units (31.25
+# font units) further right, the narrow forms 1 design unit (62.5 font
+# units).
+ANCHOR_ALTERNATES = {
+    "m.wide": ("m", 0.5), "w.wide": ("w", 0.5),
+    "i.narrow": ("i", 1.0), "l.narrow": ("l", 1.0),
+}
 
 
 def _top_kind(ch: str) -> str:

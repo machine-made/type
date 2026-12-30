@@ -1143,3 +1143,221 @@ def test_ladder_incomplete_inspection_does_not_claim_zero_findings(
     assert not report["complete"]
     assert report["remaining"] is None
     assert report["start_point_count"] is None
+
+
+@pytest.fixture
+def resumed_corrections(tmp_path: Path, monkeypatch: MonkeyPatch) -> list[Record]:
+    import json
+
+    import vf_ladder
+
+    proof = saved_measurement(tmp_path, monkeypatch)
+    saved = json.loads(proof.read_text())
+    first = {"attempt": 0, "weight": 350, "glyph": "base", "contour": 0, "shift": 1}
+    saved["styles"]["Roman"]["start_point_corrections"] = [first]
+    proof.write_text(json.dumps(saved))
+    corrected = False
+    glyph = "accented"
+
+    def worker(target: Callable[..., object], *args: object) -> object:
+        nonlocal corrected
+        if target is vf_ladder.correct_slope:
+            corrected = True
+            return [dict(first, attempt=args[-1], glyph=glyph)]
+        if target is vf_ladder.measure_slope:
+            raise RuntimeError("measurement stopped")
+        assert target is vf_ladder.rebuild_aligned_slope
+        return None
+
+    def inspect(*args: object) -> tuple[dict[str, int], list[Record]]:
+        return {}, [] if corrected else [{"kind": "start_point"}]
+
+    monkeypatch.setattr(vf_ladder, "worker_process", worker)
+    monkeypatch.setattr(vf_ladder, "inspect_font", inspect)
+    for glyph in ("accented", "base"):
+        corrected = False
+        with pytest.raises(RuntimeError, match="measurement stopped"):
+            vf_ladder.main(
+                [
+                    "--out",
+                    str(tmp_path),
+                    "--reuse-aligned-sources",
+                    "--fontspector",
+                    "fake",
+                ]
+            )
+    return json.loads(proof.read_text())["aligned_sources"]["Roman"][
+        "start_point_corrections"
+    ]
+
+
+def test_resumed_inspection_keeps_batches_apart(
+    resumed_corrections: list[Record],
+) -> None:
+    attempts = [row["attempt"] for row in resumed_corrections]
+    assert attempts == [0, 1, 2], f"resumed batch numbers: {attempts}"
+
+
+def test_release_replay_applies_each_batch_alone(
+    tmp_path: Path, monkeypatch: MonkeyPatch, resumed_corrections: list[Record]
+) -> None:
+    import vf_ladder
+
+    statics = local_test_fonts()
+    expected = local_test_fonts()
+    for row in resumed_corrections:
+        vf_ladder.apply_corrections(expected, [row])
+    batches = []
+    apply = vf_ladder.apply_corrections
+
+    def replay(fonts: dict[int, TTFont], rows: list[Record]) -> None:
+        batches.append([row["attempt"] for row in rows])
+        apply(fonts, rows)
+
+    monkeypatch.setattr(vf_ladder, "compiled_sources", lambda *args: statics)
+    monkeypatch.setattr(vf_ladder, "align_static", lambda *args: {})
+    monkeypatch.setattr(vf_ladder, "build_vf", lambda *args: None)
+    monkeypatch.setattr(vf_ladder, "apply_corrections", replay)
+    vf_ladder.prepare_release_slope(
+        False,
+        tmp_path,
+        {
+            "start_point_corrections": resumed_corrections,
+            "source_outline_hashes_sha256": {},
+        },
+    )
+    assert batches == [[0], [1], [2]], f"replayed batch numbers: {batches}"
+    for weight, font in statics.items():
+        for name in ("base", "accented"):
+            assert list(font["glyf"][name].getCoordinates(font["glyf"])[0]) == list(
+                expected[weight]["glyf"][name].getCoordinates(expected[weight]["glyf"])[
+                    0
+                ]
+            ), (weight, name)
+
+
+def test_saved_ladder_replays_to_frozen_groups(
+    tmp_path: Path, monkeypatch: MonkeyPatch
+) -> None:
+    import json
+
+    import vf_ladder
+
+    proof = json.loads(
+        (Path(__file__).resolve().parents[2] / "proofs/warp/ladder.json").read_text()
+    )
+    frozen = {"Roman": [(0, 7), (1, 1)], "Italic": [(0, 15)]}
+    monkeypatch.setattr(vf_ladder, "compiled_sources", lambda *args: {})
+    monkeypatch.setattr(vf_ladder, "build_vf", lambda *args: None)
+    groups = []
+    for slope, expected in frozen.items():
+        groups.clear()
+        monkeypatch.setattr(
+            vf_ladder,
+            "apply_corrections",
+            lambda fonts, rows: groups.append((rows[0]["attempt"], len(rows))),
+        )
+        saved = dict(proof["styles"][slope], source_outline_hashes_sha256={})
+        vf_ladder.prepare_release_slope(slope == "Italic", tmp_path, saved)
+        assert groups == expected, slope
+
+
+def test_reference_font_absent_or_altered_fails_clearly(
+    tmp_path: Path, monkeypatch: MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import io
+    import zipfile
+
+    import readability
+
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w") as zipped:
+        zipped.writestr("dejavu-fonts-ttf-2.37/ttf/DejaVuSerif.ttf", b"altered")
+
+    def offline(*args: object, **kwargs: object) -> io.BytesIO:
+        raise OSError("network is unreachable")
+
+    monkeypatch.setattr(readability, "CACHE", tmp_path / "cache")
+    monkeypatch.setattr(readability, "installed_font", lambda *args: None)
+    monkeypatch.setattr(readability.shutil, "which", lambda name: name)
+    for download, reason in (
+        (offline, "network is unreachable"),
+        (lambda *args, **kwargs: io.BytesIO(archive.getvalue()), "wrong SHA-256"),
+    ):
+        monkeypatch.setattr(readability.urllib.request, "urlopen", download)
+        assert readability.main(["--out", str(tmp_path / "report.json")]) == 2
+        message = capsys.readouterr().err
+        assert "DejaVuSerif.ttf is not installed" in message and reason in message
+    assert not (tmp_path / "cache").exists()
+    assert not (tmp_path / "report.json").exists()
+
+
+def test_pinned_font_download_is_checked_and_cached(
+    tmp_path: Path, monkeypatch: MonkeyPatch
+) -> None:
+    import hashlib
+    import io
+    import zipfile
+
+    import readability
+
+    data = b"a stand-in for the font file"
+    digest = hashlib.sha256(data).hexdigest()
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w") as zipped:
+        zipped.writestr("dejavu-fonts-ttf-2.37/ttf/DejaVuSerif.ttf", data)
+    downloads: list[str] = []
+
+    def download(url: str, timeout: int) -> io.BytesIO:
+        downloads.append(url)
+        return io.BytesIO(archive.getvalue())
+
+    monkeypatch.setattr(readability, "CACHE", tmp_path / "cache")
+    monkeypatch.setattr(readability.urllib.request, "urlopen", download)
+    first = readability.pinned_font("DejaVuSerif.ttf", digest)
+    second = readability.pinned_font("DejaVuSerif.ttf", digest)
+    assert first == second == str(tmp_path / "cache" / "DejaVuSerif.ttf")
+    assert Path(first).read_bytes() == data
+    assert downloads == [readability.REFERENCE_URL]
+
+
+def test_failing_fc_match_falls_back_to_pinned_font(monkeypatch: MonkeyPatch) -> None:
+    import readability
+
+    def broken(cmd: list[str], **kwargs: object) -> None:
+        raise subprocess.CalledProcessError(1, cmd)
+
+    monkeypatch.setattr(readability.shutil, "which", lambda name: name)
+    monkeypatch.setattr(readability.subprocess, "run", broken)
+    monkeypatch.setattr(
+        readability, "pinned_font", lambda name, digest: f"cache/{name}"
+    )
+    assert readability.reference_fonts() == {
+        "Regular": "cache/DejaVuSerif.ttf",
+        "Italic": "cache/DejaVuSerif-Italic.ttf",
+    }
+
+
+def test_truncated_reference_download_fails_clearly(
+    tmp_path: Path, monkeypatch: MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import io
+    from http.client import IncompleteRead
+
+    import readability
+
+    class Truncated(io.BytesIO):
+        def read(self, size: int | None = -1) -> bytes:
+            raise IncompleteRead(b"partial", 100)
+
+    monkeypatch.setattr(readability, "CACHE", tmp_path / "cache")
+    monkeypatch.setattr(readability, "installed_font", lambda *args: None)
+    monkeypatch.setattr(readability.shutil, "which", lambda name: name)
+    monkeypatch.setattr(
+        readability.urllib.request, "urlopen", lambda *args, **kwargs: Truncated()
+    )
+    assert readability.main(["--out", str(tmp_path / "report.json")]) == 2
+    message = capsys.readouterr().err
+    assert "DejaVuSerif.ttf is not installed" in message and "IncompleteRead" in message
+    assert not (tmp_path / "cache").exists()
+    assert not (tmp_path / "report.json").exists()
