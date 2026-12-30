@@ -336,6 +336,42 @@ def healing_spike(vf: str, out: Path) -> None:
     sheet.save(out / "weft-healing-spike.png")
 
 
+HEALING_TEXTS = ("minimum", "illicit", "swimming", "will.fill()",
+                 "Mr. WW jift", "cœur, æther", "IJ 11; f(t):", '"it\'s"')
+
+
+def healing_before_after(vf: str, out: Path) -> None:
+    """Show the full healing set, with the advance grid, in six axis positions."""
+    size = 44
+    row = 58
+    panel_w = WIDTH // 2
+    panel_h = 56 + len(HEALING_TEXTS) * 2 * row
+    img = Image.new("L", (WIDTH, 42 + 3 * panel_h), PAPER)
+    draw = ImageDraw.Draw(img)
+    draw.text((PAD, 8), "Weft texture healing · 750-unit grid · calt off / on",
+              font=label_font(20), fill=INK)
+    for index, (wght, frag) in enumerate(((400, 0), (400, 8), (400, 15),
+                                         (900, 0), (900, 8), (900, 15))):
+        x0 = (index % 2) * panel_w
+        y0 = 42 + (index // 2) * panel_h
+        draw.text((x0 + PAD, y0 + 8), f"weight {wght} · FRAG {frag}",
+                  font=label_font(19), fill=INK)
+        font = font_at(vf, size, wght, frag, raqm=True)
+        for j, sample in enumerate(HEALING_TEXTS):
+            for k, (label, feature) in enumerate((("before", "-calt"),
+                                                  ("after", "+calt"))):
+                top = y0 + 48 + (j * 2 + k) * row
+                baseline = top + 42
+                tx = x0 + PAD + 74
+                draw.text((x0 + PAD, top + 12), label,
+                          font=label_font(15), fill=MUTED)
+                for gx in range(tx, x0 + panel_w - PAD, round(size * .75)):
+                    draw.line(((gx, top), (gx, top + row - 4)), fill=190)
+                draw.text((tx, baseline), sample, font=font, fill=INK,
+                          anchor="ls", features=[feature])
+    img.save(out / "weft-healing-before-after.png")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Render the Weft proof sheets.")
     ap.add_argument("--font", default="../fonts/weft/variable/MachineMadeWeft[FRAG,wght].ttf")
@@ -353,6 +389,7 @@ def main(argv: list[str] | None = None) -> int:
     accents(args.font, out / "weft-accents.png")
     code(args.font, out / "weft-code.png")
     healing_spike(args.font, out)
+    healing_before_after(args.font, out)
     if args.before:
         before_after(args.font, args.before, out)
     return 0

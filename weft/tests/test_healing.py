@@ -1,8 +1,7 @@
-"""Tests for Weft texture healing (calt feature for m, w, i, l).
+"""Tests for Weft texture healing across the full requested glyph set.
 
-m and w take their wide forms and i and l take their narrow forms when
-adjacent to each other, advance 750 everywhere (12-unit grid). The swap
-never crosses a space and never fires at the start of a line.
+Wide and narrow forms keep advance 750 everywhere (12-unit grid). A swap
+never crosses a space, and wide forms stay plain at the start of a line.
 
 The shaping tests shape the compiled Regular static (fonts/weft/ttf) with
 uharfbuzz; the outline tests work on the real contours the loom builds.
@@ -26,8 +25,13 @@ from loom import pieces
 import uharfbuzz as hb
 
 # The healing glyphs
-WIDE_GLYPHS = {"m.wide", "w.wide"}
-NARROW_GLYPHS = {"i.narrow", "l.narrow"}
+NEW_WIDE = {"M.wide", "W.wide", "ae.wide", "oe.wide"}
+NEW_NARROW = {"j.narrow", "r.narrow", "t.narrow", "f.narrow",
+              "I.narrow", "J.narrow", "one.narrow", "period.narrow",
+              "comma.narrow", "colon.narrow", "semicolon.narrow",
+              "quotesingle.narrow", "quotedbl.narrow"}
+WIDE_GLYPHS = {"m.wide", "w.wide"} | NEW_WIDE
+NARROW_GLYPHS = {"i.narrow", "l.narrow"} | NEW_NARROW
 HEALING_GLYPHS = WIDE_GLYPHS | NARROW_GLYPHS
 
 # All glyphs that calt can output
@@ -36,7 +40,8 @@ CALT_OUTPUT_GLYPHS = WIDE_GLYPHS | NARROW_GLYPHS
 FONTS = Path(__file__).resolve().parent.parent.parent / "fonts" / "weft"
 REGULAR = FONTS / "ttf" / "MachineMadeWeft-Regular.ttf"
 
-TEXTURE_TEXTS = ["minimum", "illicit", "swimming", "will.fill()"]
+TEXTURE_TEXTS = ["minimum", "illicit", "swimming", "will.fill()",
+                 "Mr. WW jift", "cœur, æther", "IJ 11; f(t):", '"it\'s"']
 WGHTS = (400, 900)
 FRAGS = (0, 8, 15)
 
@@ -79,6 +84,12 @@ def test_healing_glyphs_have_advance_750_in_static_fonts(name):
             f"{name} in {style} has width {font[name].width}, expected {B.ADVANCE}")
 
 
+@pytest.mark.parametrize("name", sorted(NEW_WIDE | NEW_NARROW))
+def test_new_healing_class_exists(name):
+    """Each requested form exists; this failed on the MAC-124 build."""
+    assert name in B.glyph_order()
+
+
 # ------------------------------------------------------------ test (b)
 
 def test_calt_swaps_adjacent_letters():
@@ -95,6 +106,30 @@ def test_calt_no_swap_at_line_start():
     """A line that starts with m gives no swap on the first m."""
     face = load_face(REGULAR)
     assert shape("mimi", face) == ["m", "i.narrow", "m.wide", "i.narrow"]
+
+
+@pytest.mark.parametrize("base,alt", [("M", "M.wide"), ("W", "W.wide"),
+                                      ("æ", "ae.wide"), ("œ", "oe.wide")])
+def test_new_wide_forms_need_a_previous_glyph(base, alt):
+    face = load_face(REGULAR)
+    assert shape(f"a{base}i", face)[1] == alt
+    assert shape(f"{base}i", face)[0] == B.glyph_name(base)
+    assert shape(f"a {base}i", face)[2] == B.glyph_name(base)
+
+
+@pytest.mark.parametrize("base,alt", [("j", "j.narrow"), ("r", "r.narrow"),
+                                      ("t", "t.narrow"), ("f", "f.narrow"),
+                                      ("I", "I.narrow"), ("J", "J.narrow"),
+                                      ("1", "one.narrow"), (".", "period.narrow"),
+                                      (",", "comma.narrow"), (":", "colon.narrow"),
+                                      (";", "semicolon.narrow"),
+                                      ("'", "quotesingle.narrow"),
+                                      ('"', "quotedbl.narrow")])
+def test_new_narrow_forms_follow_healing_candidates(base, alt):
+    face = load_face(REGULAR)
+    assert shape(f"m{base}", face)[1] == alt
+    assert shape(f"{base}m", face)[0] == alt
+    assert shape(f"m {base}", face)[2] == B.glyph_name(base)
 
 
 # ------------------------------------------------------------ test (c)
@@ -128,22 +163,22 @@ def _overlaps(a: pathops.Path, b: pathops.Path) -> bool:
 
 def pair_outlines_disjoint(first: str, second: str, wght: float, frag: float = 0) -> bool:
     """True if `second` placed one advance (750) after `first` does not overlap `first`."""
-    w = data.stroke_width(wght)
-    c1 = B.contours(first, w, frag)
-    c2 = B.contours(second, w, frag)
+    if first == "space" or second == "space":
+        return True
+    # This also decomposes compound glyphs such as quotedbl and oe.
+    c1 = B.static_contours(first, wght, frag)
+    c2 = B.static_contours(second, wght, frag)
     if not c1 or not c2:
         return True
-    scale = B.SCALE
-    a = _path([[(x * scale, y * scale) for x, y in c] for c in c1])
-    b = _path([[(x * scale + B.ADVANCE, y * scale) for x, y in c] for c in c2])
+    a = _path(c1)
+    b = _path([[(x + B.ADVANCE, y) for x, y in c] for c in c2])
     return not _overlaps(a, b)
 
 
 @pytest.mark.parametrize("text", TEXTURE_TEXTS)
 @pytest.mark.parametrize("wght,style", B.STATICS)
 def test_no_overlap_between_neighbouring_glyphs(text, wght, style):
-    """In those four strings the outlines of two neighbouring glyphs do not
-    overlap, at the nine static weights."""
+    """In every proof string neighbouring outlines do not overlap at nine weights."""
     face = load_face(REGULAR)
     names = shape(text, face)
     for first, second in zip(names, names[1:]):
@@ -161,6 +196,21 @@ def test_no_overlap_in_variable_font(text, wght, frag):
     for first, second in zip(names, names[1:]):
         assert pair_outlines_disjoint(first, second, wght, frag), (
             f"{first!r} and {second!r} overlap at wght {wght}, FRAG {frag}")
+
+
+@pytest.mark.parametrize("wght", WGHTS)
+@pytest.mark.parametrize("frag", FRAGS)
+def test_healing_forms_have_positive_side_gap_in_every_pair(wght, frag):
+    """Any two alternates retain a strict lateral gap on adjacent cells."""
+    bounds = {}
+    for name in HEALING_GLYPHS:
+        xs = [x for contour in B.static_contours(name, wght, frag)
+              for x, _ in contour]
+        bounds[name] = (min(xs), max(xs))
+    for left in HEALING_GLYPHS:
+        for right in HEALING_GLYPHS:
+            gap = bounds[right][0] + B.ADVANCE - bounds[left][1]
+            assert gap > 0, (left, right, wght, frag, gap)
 
 
 # ------------------------------------------------------------ test (e)
@@ -210,7 +260,7 @@ def test_pixels_differ_with_and_without_calt():
 
 # ------------------------------------------------------------ test (f)
 
-DOT_GLYPHS = ("i", "i.narrow")
+DOT_GLYPHS = ("i", "i.narrow", "j.narrow")
 DOT_GAP = 24   # font units (0.384 design units; 1 design unit = 62.5 font units)
 STYLE_WEIGHT = {"Thin": 100, "ExtraLight": 200, "Light": 300, "Regular": 400,
                 "Medium": 500, "SemiBold": 600, "Bold": 700,
@@ -344,6 +394,15 @@ def test_dot_top_not_above_l_top(glyph_name, style):
         f"{glyph_name} at {style}: dot top {dot_top} is above the top of l ({l_top})"
 
 
+def test_narrow_double_quote_strokes_stay_separate_at_black():
+    from fontTools.ttLib import TTFont
+
+    boxes = sorted(_contour_boxes(TTFont(_static_ttf("Black"))
+                                  .getGlyphSet()["quotedbl.narrow"]))
+    assert len(boxes) == 2
+    assert boxes[0][1] < boxes[1][0], boxes
+
+
 @pytest.mark.parametrize("glyph_name", DOT_GLYPHS)
 @pytest.mark.parametrize("wght", (400, 700, 900))
 def test_variable_dot_gap_matches_static(glyph_name, wght):
@@ -417,3 +476,18 @@ def test_healing_alternates_are_gdef_bases():
     classes = TTFont(REGULAR)["GDEF"].table.GlyphClassDef.classDefs
     for name in sorted(HEALING_GLYPHS):
         assert classes.get(name) == 1, f"{name} is not a GDEF base (class {classes.get(name)})"
+
+
+@pytest.mark.parametrize("alt,base_dx", sorted(ext.ANCHOR_ALTERNATES.items()))
+def test_all_alternate_anchors_follow_their_base(alt, base_dx):
+    """Every alternate carries each base mark anchor, translated with its drawing."""
+    base, dx = base_dx
+    font = B.build_master(400, 0)
+    original = {a.name: (a.x, a.y) for a in font[B.glyph_name(base)].anchors}
+    shifted = {a.name: (a.x, a.y) for a in font[alt].anchors}
+    assert original.keys() == shifted.keys()
+    for name, (x, y) in original.items():
+        # Each anchor is rounded after translation, so the two integer
+        # coordinates can differ by one unit from a sum of rounded parts.
+        assert abs(shifted[name][0] - x - B.u(dx)) <= 1, (alt, name, shifted[name])
+        assert shifted[name][1] == y, (alt, name, shifted[name])

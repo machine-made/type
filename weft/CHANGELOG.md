@@ -7,6 +7,10 @@ changed by the Weft sessions.
 
 ### Added
 
+- Texture healing now covers wide M, W, æ and œ, and narrow j, r, t, f,
+  I, J, 1, period, comma, colon, semicolon, and single and double quotes.
+  All forms retain the 750-unit advance and follow the existing calt rules.
+
 - Texture healing: the calt feature (on by default) swaps m and w to
   their wide forms (m.wide, w.wide) and i and l to their narrow forms
   (i.narrow, l.narrow) when adjacent to each other. Every healing
