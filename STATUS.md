@@ -19,9 +19,9 @@ workflow also rebuilds the fonts and compares them with the committed files.
   records both.
 - Warp has a weight axis. Display remains a separate family. The
   [inspection record](proofs/warp/accepted_findings.json) explains the
-  eight accepted side-bearing warnings.
+  eight accepted Fontspector findings.
 - Weft and Sans share line metrics. Tall accents can touch adjacent lines
   with tight line spacing.
-- Fontspector runs offline. Checks that require network access are skipped.
+- Fontspector runs offline and skips checks that require network access.
 - For previous results and known limitations, see each family's status page
   above and the [changelog](CHANGELOG.md).
