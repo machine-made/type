@@ -21,6 +21,9 @@ changed by the Weft sessions.
 
 ### Fixed
 
+- Texture healing now works after punctuation, accented letters and
+  dotted zero. Combining marks no longer interrupt adjacent pairs.
+
 - The dot of the i and the j touched its stem at Black (gap 0) and came
   close at ExtraBold (16 units). Above Regular the gap now falls in a
   straight line with the stroke width. It is 78 units at Regular and 31

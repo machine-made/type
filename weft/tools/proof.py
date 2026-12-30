@@ -15,6 +15,8 @@ that need OpenType features or mark positioning):
     weft-lookalikes.png        Il1| O0o rn/m cl/d 5S 2Z B8 g9q, ss01
     weft-accents.png           Latin Extended-A, Romanian, combining marks
     weft-code.png             box drawing, arrows and a code sample
+    weft-healing-before-after.png  all healing alternates on a 750-unit grid,
+                                   calt off vs on, wght 400/900 x FRAG 0/8/15
     weft-healing-spike.png    texture healing: `mimi wiwi will mill`,
                               calt off vs on, wght 400/900 x FRAG 0/8/15
 
@@ -336,14 +338,22 @@ def healing_spike(vf: str, out: Path) -> None:
     sheet.save(out / "weft-healing-spike.png")
 
 
-HEALING_TEXTS = ("minimum", "illicit", "swimming", "will.fill()",
-                 "Mr. WW jift", "cœur, æther", "IJ 11; f(t):", '"it\'s"')
+HEALING_TEXTS = (
+    "minimum  illicit",
+    "swimming will.fill()",
+    "aMi aWi aæi aœi",
+    "amj amr amt amf",
+    "amI amJ am1",
+    "am. am, am: am;",
+    """am' am"  !Mi éMi""",
+    "am\u0301i  aW\u0326l  am i",
+)
 
 
 def healing_before_after(vf: str, out: Path) -> None:
     """Show the full healing set, with the advance grid, in six axis positions."""
     size = 44
-    row = 58
+    row = 70
     panel_w = WIDTH // 2
     panel_h = 56 + len(HEALING_TEXTS) * 2 * row
     img = Image.new("L", (WIDTH, 42 + 3 * panel_h), PAPER)
@@ -361,7 +371,7 @@ def healing_before_after(vf: str, out: Path) -> None:
             for k, (label, feature) in enumerate((("before", "-calt"),
                                                   ("after", "+calt"))):
                 top = y0 + 48 + (j * 2 + k) * row
-                baseline = top + 42
+                baseline = top + 47
                 tx = x0 + PAD + 74
                 draw.text((x0 + PAD, top + 12), label,
                           font=label_font(15), fill=MUTED)

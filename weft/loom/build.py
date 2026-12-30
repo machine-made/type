@@ -254,11 +254,15 @@ def _set_info(font: ufoLib2.Font, wght: float, style: str, *, static: bool) -> N
     info.openTypeHheaDescender = desc
     info.openTypeHheaLineGap = 0
     # Feature writers: mark positioning for the combining marks and the
-    # GDEF classes. Weft has no kerning. The other features (ccmp, ss01)
+    # GDEF classes. Weft has no kerning. The other features (ccmp, ss01, calt)
     # are in extended.FEATURES.
     font.lib["com.github.googlei18n.ufo2ft.featureWriters"] = FEATURE_WRITERS
     font.lib["public.openTypeCategories"] = categories()
-    font.features.text = ext.FEATURES
+    # Both spaces share "space", outside CHARS. Include earlier substitutions
+    # (e.g. zero.ss01) but omit mark glyphs and unencoded accent components.
+    context = [glyph_name(ch) for ch in CHARS if ch not in ext.COMBINING]
+    context.extend(sorted(ext.ALTERNATES))
+    font.features.text = ext.FEATURES.replace("HEALING_CONTEXT", " ".join(context))
     font.lib["public.glyphOrder"] = glyph_order()
     font.lib["public.postscriptNames"] = {}
 

@@ -29,6 +29,11 @@ the SIL Open Font License 1.1 (see weft/OFL.txt), Reserved Font Name
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
+type Point = tuple[float, float]
+type Stroke = tuple[str, Sequence[Point]]
+
 
 def OCT(x0: float, x1: float, y0: float, y1: float, c: float) -> list[tuple[float, float]]:
     """Return a closed octagon centre line (first point not repeated)."""
@@ -36,7 +41,7 @@ def OCT(x0: float, x1: float, y0: float, y1: float, c: float) -> list[tuple[floa
             (x1, y1 - c), (x1, y0 + c), (x1 - c, y0), (x0 + c, y0)]
 
 
-def _move(pts, dx: float = 0.0, dy: float = 0.0):
+def _move(pts: Sequence[Point], dx: float = 0.0, dy: float = 0.0) -> list[Point]:
     return [(round(x + dx, 4), round(y + dy, 4)) for x, y in pts]
 
 
@@ -457,12 +462,12 @@ ALTERNATES = {
 }
 
 
-def _shift_strokes(strokes, dx: float):
+def _shift_strokes(strokes: Sequence[Stroke], dx: float) -> list[Stroke]:
     """Move a centre-line drawing without changing its advance."""
     return [(kind, _move(points, dx)) for kind, points in strokes]
 
 
-def _widen_strokes(strokes):
+def _widen_strokes(strokes: Sequence[Stroke]) -> list[Stroke]:
     """Open the right half of a 7-unit drawing by one design unit."""
     return [(kind, [(round(x + max(0, x - 3.5) / 3.5, 4), y)
                     for x, y in points]) for kind, points in strokes]
@@ -506,6 +511,7 @@ for _name, _strokes in {
                   ("open", [(5.0, 11), (5.0, 8.6)])],
 }.items():
     ALTERNATES[f"{_name}.narrow"] = _shift_strokes(_strokes, 1.0)
+
 FEATURES = """languagesystem DFLT dflt;
 languagesystem latn dflt;
 
@@ -525,25 +531,15 @@ feature ss01 {
 } ss01;
 
 # A wide form needs a previous glyph and a following narrow candidate.
-# Narrow forms also follow another healing candidate or precede a wide one.
+# Narrow forms follow or precede a wide candidate.
 # Spaces are absent from every context class.
-@CTX = [a b c d e f g h i j k l m n o p q r s t u v w x y z
-        A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
-        zero one two three four five six seven eight nine ae oe
-        m.wide w.wide M.wide W.wide ae.wide oe.wide
-        i.narrow l.narrow j.narrow r.narrow t.narrow f.narrow
-        I.narrow J.narrow one.narrow period.narrow comma.narrow
-        colon.narrow semicolon.narrow quotesingle.narrow quotedbl.narrow];
+@CTX = [HEALING_CONTEXT];
 @NARROW_BASE = [i l j r t f I J one period comma colon semicolon quotesingle quotedbl];
 @WIDE_BASE = [m w M W ae oe];
 @WIDE_PREV = [m w M W ae oe m.wide w.wide M.wide W.wide ae.wide oe.wide];
-@HEAL_PREV = [m w M W ae oe m.wide w.wide M.wide W.wide ae.wide oe.wide
-              i l j r t f I J one period comma colon semicolon quotesingle quotedbl
-              i.narrow l.narrow j.narrow r.narrow t.narrow f.narrow I.narrow J.narrow
-              one.narrow period.narrow comma.narrow colon.narrow semicolon.narrow
-              quotesingle.narrow quotedbl.narrow];
 
 feature calt {
+    lookupflag IgnoreMarks;
     sub @CTX m' @NARROW_BASE by m.wide;
     sub @CTX w' @NARROW_BASE by w.wide;
     sub @CTX M' @NARROW_BASE by M.wide;
@@ -560,12 +556,12 @@ feature calt {
     sub @WIDE_PREV I' by I.narrow;
     sub @WIDE_PREV J' by J.narrow;
     sub @WIDE_PREV one' by one.narrow;
-    sub @HEAL_PREV period' by period.narrow;
-    sub @HEAL_PREV comma' by comma.narrow;
-    sub @HEAL_PREV colon' by colon.narrow;
-    sub @HEAL_PREV semicolon' by semicolon.narrow;
-    sub @HEAL_PREV quotesingle' by quotesingle.narrow;
-    sub @HEAL_PREV quotedbl' by quotedbl.narrow;
+    sub @WIDE_PREV period' by period.narrow;
+    sub @WIDE_PREV comma' by comma.narrow;
+    sub @WIDE_PREV colon' by colon.narrow;
+    sub @WIDE_PREV semicolon' by semicolon.narrow;
+    sub @WIDE_PREV quotesingle' by quotesingle.narrow;
+    sub @WIDE_PREV quotedbl' by quotedbl.narrow;
 
     sub i' @WIDE_BASE by i.narrow;
     sub l' @WIDE_BASE by l.narrow;

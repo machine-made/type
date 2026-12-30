@@ -15,14 +15,13 @@ from pathlib import Path
 
 import pathops
 import pytest
+import uharfbuzz as hb
 from fontTools.pens.recordingPen import RecordingPen
-
 from loom import build as B
 from loom import extended as ext
 from loom import glyphs as data
 from loom import pieces
-
-import uharfbuzz as hb
+from tools.proof import HEALING_TEXTS
 
 # The healing glyphs
 NEW_WIDE = {"M.wide", "W.wide", "ae.wide", "oe.wide"}
@@ -42,6 +41,9 @@ REGULAR = FONTS / "ttf" / "MachineMadeWeft-Regular.ttf"
 
 TEXTURE_TEXTS = ["minimum", "illicit", "swimming", "will.fill()",
                  "Mr. WW jift", "cœur, æther", "IJ 11; f(t):", '"it\'s"']
+# The outline checks place each glyph in a separate cell. Mark attachment
+# uses zero advances and is checked separately with HarfBuzz.
+TEXTURE_TEXTS.extend(text for text in HEALING_TEXTS if not set(text).intersection(ext.COMBINING))
 WGHTS = (400, 900)
 FRAGS = (0, 8, 15)
 
@@ -50,13 +52,15 @@ def load_face(path: Path) -> hb.Face:
     return hb.Face(path.read_bytes())
 
 
-def shape(text: str, face: hb.Face, calt: bool = True) -> list[str]:
+def shape(text: str, face: hb.Face, calt: bool = True, *, ss01: bool = False) -> list[str]:
     """Return the shaped glyph names of text (calt on by default)."""
     font = hb.Font(face)
     buf = hb.Buffer()
     buf.add_str(text)
     buf.guess_segment_properties()
-    features = None if calt else {"calt": 0}
+    features = {"ss01": 1} if ss01 else {}
+    if not calt:
+        features["calt"] = 0
     hb.shape(font, buf, features=features)
     return [font.get_glyph_name(g.codepoint) for g in buf.glyph_infos]
 
@@ -85,12 +89,18 @@ def test_healing_glyphs_have_advance_750_in_static_fonts(name):
 
 
 @pytest.mark.parametrize("name", sorted(NEW_WIDE | NEW_NARROW))
-def test_new_healing_class_exists(name):
-    """Each requested form exists; this failed on the MAC-124 build."""
+def test_new_healing_class_exists(name: str) -> None:
+    """Every new alternate is in the glyph order."""
     assert name in B.glyph_order()
 
 
 # ------------------------------------------------------------ test (b)
+
+def test_proof_shows_every_healing_alternate() -> None:
+    face = load_face(FONTS / "variable" / "MachineMadeWeft[FRAG,wght].ttf")
+    shown = {name for text in HEALING_TEXTS for name in shape(text, face)}
+    assert HEALING_GLYPHS <= shown
+
 
 def test_calt_swaps_adjacent_letters():
     """Shaping 'amimia' gives the wide form of m and the narrow form of i."""
@@ -108,9 +118,35 @@ def test_calt_no_swap_at_line_start():
     assert shape("mimi", face) == ["m", "i.narrow", "m.wide", "i.narrow"]
 
 
+@pytest.mark.parametrize("prefix", ["!", "é", "→", "0"])
+def test_calt_after_non_space(prefix: str) -> None:
+    assert shape(prefix + "Mi", load_face(REGULAR)) == [
+        B.glyph_name(prefix), "M.wide", "i.narrow"
+    ]
+
+
+@pytest.mark.parametrize("text", ["...", "i.", "1,2", "f:", "l;", "I'", 'J"'])
+def test_punctuation_needs_a_wide_neighbour(text: str) -> None:
+    face = load_face(REGULAR)
+    assert shape(text, face) == shape(text, face, calt=False)
+
+
+def test_calt_after_dotted_zero() -> None:
+    assert shape("0Mi", load_face(REGULAR), ss01=True) == ["zero.ss01", "M.wide", "i.narrow"]
+
+
+def test_calt_skips_marks_but_respects_boundaries() -> None:
+    face = load_face(REGULAR)
+    assert shape("am\u0301i", face) == ["a", "m.wide", "acutecomb", "i.narrow"]
+    assert shape("a\u0326Mi", face) == ["a", "uni0326", "M.wide", "i.narrow"]
+    assert shape("m\u0301i", face) == ["m", "acutecomb", "i.narrow"]
+    assert shape("am\u0301 i", face) == ["a", "m", "acutecomb", "space", "i"]
+    assert shape("a\u00a0Mi", face) == ["a", "space", "M", "i.narrow"]
+
+
 @pytest.mark.parametrize("base,alt", [("M", "M.wide"), ("W", "W.wide"),
                                       ("æ", "ae.wide"), ("œ", "oe.wide")])
-def test_new_wide_forms_need_a_previous_glyph(base, alt):
+def test_new_wide_forms_need_a_previous_glyph(base: str, alt: str) -> None:
     face = load_face(REGULAR)
     assert shape(f"a{base}i", face)[1] == alt
     assert shape(f"{base}i", face)[0] == B.glyph_name(base)
@@ -125,7 +161,7 @@ def test_new_wide_forms_need_a_previous_glyph(base, alt):
                                       (";", "semicolon.narrow"),
                                       ("'", "quotesingle.narrow"),
                                       ('"', "quotedbl.narrow")])
-def test_new_narrow_forms_follow_healing_candidates(base, alt):
+def test_new_narrow_forms_follow_healing_candidates(base: str, alt: str) -> None:
     face = load_face(REGULAR)
     assert shape(f"m{base}", face)[1] == alt
     assert shape(f"{base}m", face)[0] == alt
@@ -200,7 +236,7 @@ def test_no_overlap_in_variable_font(text, wght, frag):
 
 @pytest.mark.parametrize("wght", WGHTS)
 @pytest.mark.parametrize("frag", FRAGS)
-def test_healing_forms_have_positive_side_gap_in_every_pair(wght, frag):
+def test_healing_forms_have_positive_side_gap_in_every_pair(wght: int, frag: int) -> None:
     """Any two alternates retain a strict lateral gap on adjacent cells."""
     bounds = {}
     for name in HEALING_GLYPHS:
@@ -394,7 +430,7 @@ def test_dot_top_not_above_l_top(glyph_name, style):
         f"{glyph_name} at {style}: dot top {dot_top} is above the top of l ({l_top})"
 
 
-def test_narrow_double_quote_strokes_stay_separate_at_black():
+def test_narrow_double_quote_strokes_stay_separate_at_black() -> None:
     from fontTools.ttLib import TTFont
 
     boxes = sorted(_contour_boxes(TTFont(_static_ttf("Black"))
@@ -479,7 +515,7 @@ def test_healing_alternates_are_gdef_bases():
 
 
 @pytest.mark.parametrize("alt,base_dx", sorted(ext.ANCHOR_ALTERNATES.items()))
-def test_all_alternate_anchors_follow_their_base(alt, base_dx):
+def test_all_alternate_anchors_follow_their_base(alt: str, base_dx: tuple[str, float]) -> None:
     """Every alternate carries each base mark anchor, translated with its drawing."""
     base, dx = base_dx
     font = B.build_master(400, 0)
