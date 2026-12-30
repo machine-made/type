@@ -46,7 +46,7 @@ FAMILY_CSS = {
     "weft": ('"mm Weft"', "font-weight:100 900"),
     "sans": ('"mm Sans"', "font-weight:200 800"),
     "heddle": ('"mm Heddle"', "font-weight:100 900;font-stretch:70% 140%"),
-    "warp": ('"mm Warp"', "font-weight:400"),
+    "warp": ('"mm Warp"', "font-weight:300 700"),
 }
 # family key, name, description, tile specimen
 FAMILIES = (
@@ -60,7 +60,7 @@ CONTROLS = {
     "weft": (("Weight", "wght", 100, 900, 400), ("FRAG", "FRAG", 0, 100, 0)),
     "sans": (("Weight", "wght", 200, 800, 400),),
     "heddle": (("Weight", "wght", 100, 900, 400), ("Width", "wdth", 70, 140, 100)),
-    "warp": (),
+    "warp": (("Weight", "wght", 300, 700, 400),),
 }
 KEEP = "0123456789 ·–"
 USED_FEATURES = {"ss01", "tnum", "onum", "pnum", "smcp", "c2sc", "kern"}
@@ -404,7 +404,7 @@ def script(full: dict) -> str:
         "var i=d.getElementById('tt');if(!i){return;}var L=d.querySelectorAll('.tline'),f=i.getAttribute('placeholder');"
         f"var U={urls};"
         "var full=false;function F(){if(full||!window.FontFace){return;}full=true;"
-        "[['weft','100 900',''],['sans','200 800',''],['heddle','100 900','70% 140%'],['warp','400','']].forEach(function(a){"
+        "[['weft','100 900',''],['sans','200 800',''],['heddle','100 900','70% 140%'],['warp','300 700','']].forEach(function(a){"
         "var n='mm '+a[0].charAt(0).toUpperCase()+a[0].slice(1)+' Full',o={weight:a[1]};if(a[2]){o.stretch=a[2];}"
         "new FontFace(n,'url('+U[a[0]]+')',o).load().then(function(x){d.fonts.add(x);d.documentElement.classList.add('full');}).catch(function(){});});}"
         "i.addEventListener('input',function(){F();for(var k=0;k<L.length;k++){L[k].textContent=i.value||f;}});"

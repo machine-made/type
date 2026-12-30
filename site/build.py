@@ -138,6 +138,10 @@ def select_fonts() -> dict:
             files[role] = path
         if not spec["licence"].is_file():
             raise BuildError(f"Font licence not found: {spec['licence']}.")
+        if fam == "warp":
+            with TTFont(files["regular"]) as math_font:
+                if "MATH" not in math_font:
+                    raise BuildError(f"Warp Math font has no MATH table: {files['regular']}")
         # Copy every webfont of the family, also the ones the pages do not use.
         extra = sorted(p for p in spec["dir"].glob("*.woff2") if p not in files.values())
         chosen[fam] = {"files": files, "extra": extra, "licence": spec["licence"]}
@@ -423,10 +427,11 @@ def font_face_css(chosen: dict, info: dict) -> str:
         f"font-weight:{sh_w[0]:g} {sh_w[2]:g};font-stretch:{sh_d[0]:g}% {sh_d[2]:g}%;"
         "font-style:normal;font-display:swap}"
     )
-    # Warp: variable Roman and Italic text; static Display faces.
+    # Warp: variable Roman and Italic text; static Regular for MathML and static Display faces.
     wf = chosen["warp"]["files"]
     for fam_name, role, weight, style in (
         ("mm Warp", "vf", "300 700", "normal"), ("mm Warp", "italic", "300 700", "italic"),
+        ("mm Warp Math", "regular", 400, "normal"),
         ("mm Warp Display", "display", 400, "normal"), ("mm Warp Display", "displayitalic", 400, "italic"),
     ):
         out.append(
