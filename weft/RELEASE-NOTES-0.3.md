@@ -1,4 +1,4 @@
-# Weft 0.3 release notes (draft)
+# machine-made Weft 0.3.0
 
 Texture healing keeps base characters on the 750-unit grid.
 Combining marks attach to their base and have zero advance.

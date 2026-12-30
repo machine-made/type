@@ -54,7 +54,7 @@ BOX = data.METRICS["box_offset"]
 
 FAMILY = "machine-made Weft"
 PS_FAMILY = "MachineMadeWeft"
-VERSION = (0, 200)  # 0.200: Weft 0.2
+VERSION = (0, 300)  # 0.300: Weft 0.3
 COPYRIGHT = "Copyright 2026 The machine-made Weft Project Authors (https://github.com/machine-made/type)"
 LICENSE_DESCRIPTION = (
     "This Font Software is licensed under the SIL Open Font License, "

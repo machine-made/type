@@ -53,8 +53,7 @@ SITE = Path(__file__).resolve().parent
 ROOT = SITE.parent
 
 REPO_URL = "https://github.com/machine-made/type"
-RELEASE_VERSION = "0.2.0"
-RELEASE_VERSIONS = {"weft": "0.2.0", "sans": "0.2.0", "heddle": "0.2.0", "warp": "0.3.0"}
+RELEASE_VERSIONS = {"weft": "0.3.0", "sans": "0.2.0", "heddle": "0.2.0", "warp": "0.3.0"}
 RELEASES = {fam: f"{REPO_URL}/releases/tag/{fam}-v{RELEASE_VERSIONS[fam]}"
             for fam in RELEASE_VERSIONS}
 # Files of a release: the zip holds every font file, SHA256SUMS lists their hashes.
@@ -537,8 +536,7 @@ def build(out: Path, facts_file: Path | None = None, save_facts: Path | None = N
         "SANS_RELEASE": RELEASES["sans"],
         "HEDDLE_RELEASE": RELEASES["heddle"],
         "WARP_RELEASE": RELEASES["warp"],
-        "WARP_RELEASE_VERSION": RELEASE_VERSIONS["warp"],
-        "RELEASE_VERSION": RELEASE_VERSION,
+        **{f"{family.upper()}_RELEASE_VERSION": version for family, version in RELEASE_VERSIONS.items()},
         "WEFT_ZIP": RELEASE_ZIPS["weft"],
         "SANS_ZIP": RELEASE_ZIPS["sans"],
         "HEDDLE_ZIP": RELEASE_ZIPS["heddle"],

@@ -1,23 +1,13 @@
 # Weft changelog
 
-Notes for the integration session. The root `CHANGELOG.md` is not
-changed by the Weft sessions.
-
-## 0.300 (Weft 0.3, unreleased)
+## 0.300 (Weft 0.3)
 
 ### Added
 
-- Texture healing now covers wide M, W, æ and œ, and narrow j, r, t, f,
-  I, J, 1, period, comma, colon, semicolon, and single and double quotes.
-  All forms retain the 750-unit advance and follow the existing calt rules.
-
-- Texture healing: the calt feature (on by default) swaps m and w to
-  their wide forms (m.wide, w.wide) and i and l to their narrow forms
-  (i.narrow, l.narrow) when adjacent to each other. Every healing
-  glyph keeps advance 750 (the 12-unit grid). The wide forms extend
-  62.5 units to the right. The narrow forms keep the width of i and l.
-  They stand 62.5 units further right. The swap never crosses a space.
-  m and w never change at the start of a line. i and l can change there.
+- Added 21 contextual alternates. Wide and narrow letters share space
+  while each base character keeps its 750-unit advance. The OpenType
+  `calt` feature applies them by default. Spaces stop substitutions.
+  A wide letter keeps its usual form at the start of a line.
 
 ### Fixed
 

@@ -29,7 +29,7 @@ Specimen site: <https://machine-made.github.io/type/>
 
 | Family | Release | Contents |
 | --- | --- | --- |
-| machine-made Weft 0.2 | [weft-v0.2.0](https://github.com/machine-made/type/releases/tag/weft-v0.2.0) | Variable TTF and WOFF2, 9 static TTF and 9 static OTF (Thin, ExtraLight, Light, Regular, Medium, SemiBold, Bold, ExtraBold, Black) in the zip, 2 static WOFF2 (Bold, Regular), zip, checksums, readability report |
+| machine-made Weft 0.3 | [weft-v0.3.0](https://github.com/machine-made/type/releases/tag/weft-v0.3.0) | Variable TTF and WOFF2, 9 static TTF and 9 static OTF (Thin, ExtraLight, Light, Regular, Medium, SemiBold, Bold, ExtraBold, Black) in the zip, 2 static WOFF2 (Bold, Regular), zip, checksums, readability report |
 | machine-made Sans 0.2 | [sans-v0.2.0](https://github.com/machine-made/type/releases/tag/sans-v0.2.0) | 2 variable TTF and WOFF2, 14 static TTF and 14 static OTF (hinted) in the zip, zip, checksums |
 | machine-made Heddle 0.2 | [heddle-v0.2.0](https://github.com/machine-made/type/releases/tag/heddle-v0.2.0) | Variable TTF and WOFF2, 11 static TTF (Thin, ExtraLight, Light, Regular, Medium, SemiBold, Bold, ExtraBold, Black, CompressedBold, ExtendedBold) in the zip, 2 static WOFF2 (Bold, Regular), zip, checksums |
 | machine-made Warp 0.3 | [warp-v0.3.0](https://github.com/machine-made/type/releases/tag/warp-v0.3.0) | 6 static TTF and 6 static OTF (text and Display) in the zip, 6 static WOFF2, 2 variable TTF and WOFF2 (weights 300 to 700), zip, checksums, readability report |
@@ -42,10 +42,14 @@ file with `gh attestation verify FILE --repo machine-made/type`.
 
 ![Weft FRAG waterfall](proofs/weft/weft-frag-waterfall.png)
 
-FRAG 0 to 15 is for body text. FRAG 16 to 50 is for headings. Above
-50, pieces drift and drop out: titles and marks only. An OCR gate in CI
-checks that FRAG 0 and 15 read as well as DejaVu Sans Mono
-(`proofs/weft/readability.json`). Details: `weft/RELEASE-NOTES-0.2.md`.
+Weft 0.3 adjusts adjacent wide and narrow letters while keeping text
+columns aligned. [Compare the forms](proofs/weft/weft-healing-before-after.png)
+or disable contextual alternates (`calt`) to keep the original forms.
+
+Use FRAG 0 to 15 for body text and 16 to 50 for headings. Above 50,
+pieces drift and drop out. The [OCR report](proofs/weft/readability.json)
+compares Weft with DejaVu Sans Mono at FRAG 0, 8 and 15.
+See the [release notes](weft/RELEASE-NOTES-0.3.md).
 
 ## machine-made Sans
 
