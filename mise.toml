@@ -39,7 +39,14 @@ echo "==> warp"
 echo "==> site"
 uv venv -q --allow-existing --python 3.14 site/.venv
 uv pip install -q --python site/.venv/bin/python -r site/requirements.txt
-site/.venv/bin/python site/build.py
+if gh auth token >/dev/null 2>&1; then
+  site/.venv/bin/python site/build.py
+else
+  facts_file=site/facts.sample.json
+  facts_date=$(site/.venv/bin/python -c 'import json, sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["fetched"])' "$facts_file")
+  echo "Using saved GitHub facts from $facts_date (not live)."
+  site/.venv/bin/python site/build.py --facts "$facts_file"
+fi
 
 echo "==> site files"
 for f in "fonts/weft/MachineMadeWeft[FRAG,wght].woff2" "fonts/sans/MachineMadeSans[wght].woff2" \
