@@ -1,6 +1,6 @@
 [project]
 name = "weft-loom"
-version = "0.2.0"
+version = "0.3.0"
 description = "Generator for the machine-made Weft typeface."
 requires-python = ">=3.14"
 license = "Apache-2.0"

@@ -1,20 +1,15 @@
 # Weft status
 
-Notes for the integration session. The root `STATUS.md` has one line
-about Weft; the details are here.
+Weft 0.3.0 (font version 0.300) adds 21 contextual alternates. See the
+[release notes](RELEASE-NOTES-0.3.md), [comparison sheet](../proofs/weft/weft-healing-before-after.png)
+and [readability report](../proofs/weft/readability.json).
 
-| Field | Value |
-| --- | --- |
-| Family | machine-made Weft |
-| Version | 0.2 (font version 0.200) |
-| Branch | `weft/v0.2` |
-| Stage | Weft 0.2 built: look-alikes, Latin Extended-A, combining marks, box drawing, arrows, hinted statics |
-| Gate now | Founder reviews the proofs by eye; then PR, merge, release `weft-v0.2.0` |
-| Next | Width axis, Thread style, small caps |
-| Last local run | 2026-10-28: tests, build, byte-identical rebuild, interpolation, Fontspector, OCR gate, site build all green |
-| Last green CI | `weft.yml` runs on pull requests and on main only; no run on the branch yet |
+Two builds produced identical copies of all 22 font files. All 2,345
+tests passed. Fontspector reported no failures or errors. With Tesseract
+5.5.5, the look-alike error rates at FRAG 0, 8 and 15 were 0.0764, 0.0806
+and 0.0847. The reference rate was 0.1181.
 
-## Proven (local run, 2026-10-28)
+## Weft 0.2 verification history (2026-10-28)
 
 - 1749 pytest tests pass.
 - Two builds give the same bytes (hinted static TTFs included).
@@ -22,7 +17,7 @@ about Weft; the details are here.
   the 12 master UFOs and on the compiled variable font.
 - Fontspector 1.9.0, universal profile: 0 FAIL, 0 ERROR on the variable
   font, the 9 static TTF and the 9 static OTF.
-- OCR gate (Tesseract 5.3.4, eng): passes. See `proofs/weft/readability.json`.
+- OCR gate (Tesseract 5.3.4, eng): passed.
 
   | | FRAG 0 | FRAG 8 | FRAG 15 | DejaVu Sans Mono |
   | --- | --- | --- | --- | --- |
@@ -91,8 +86,4 @@ sketch has no heavy accents.
 - The drift lock (`loom/drift_lock.json`) must be made again
   (`python tools/relock.py`) after any change to the strokes, the
   accent scale or `loom/pieces.py`. A test checks a sample of glyphs.
-- The machine-made.github.io site still has the Weft 0.1 subset. Its
-  tracking does not need a change (advance unchanged). Running its
-  `fonts.py` on 0.2 gives a 24.6 KB `mm-weft.woff2` (was 23.7 KB) with
-  the new l, I, 1, 0, q and heavier-weight accent spacing.
 - Name: see `BRIEF.md` (near match "Wefts", web search only).
