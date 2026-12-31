@@ -5,7 +5,8 @@ A reading sans for machine-made. It is a modified version of
 default forms, the sharp (Lancip) alternates in a stylistic set, and
 with line metrics that match machine-made Weft. Version 0.2 adds the
 italic Cyrillic, hinted OTF files, the rest of Latin Extended-A and
-kerning fixes. A redesign in the style of Weft is planned for 0.3.
+kerning fixes. [Try Sans](https://machine-made.github.io/type/sans/) or
+[download version 0.2.0](https://github.com/machine-made/type/releases/tag/sans-v0.2.0).
 
 ![Default forms, upstream and machine-made Sans](../proofs/sans/sans-alternates-before-after.png)
 
