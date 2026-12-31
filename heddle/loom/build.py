@@ -44,7 +44,7 @@ from loom.geom import Canvas, signed_area
 
 FAMILY = "machine-made Heddle"
 PS_FAMILY = "MachineMadeHeddle"
-VERSION = (0, 200)  # 0.200: Heddle 0.2
+VERSION = (0, 500)
 COPYRIGHT = "Copyright 2026 The machine-made Heddle Project Authors (https://github.com/machine-made/type)"
 LICENSE_DESCRIPTION = (
     "This Font Software is licensed under the SIL Open Font License, "

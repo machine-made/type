@@ -1,12 +1,13 @@
-# Type releases
+# machine-made Fonts v0.5.0
 
-| Family | Version | Variable axes |
+| Family | Static styles | Variable axes |
 | --- | --- | --- |
-| [Weft](weft/STATUS.md) | 0.3.0 | Weight, fragmentation |
-| [Sans](sans/STATUS.md) | 0.2.0 | Weight |
-| [Heddle](heddle/STATUS.md) | 0.2.0 | Weight, width |
-| [Warp](warp/STATUS.md) | 0.3.0 | Weight |
+| [Weft](weft/STATUS.md) | 9 | Weight, fragmentation |
+| [Sans](sans/STATUS.md) | 14 | Weight |
+| [Heddle](heddle/STATUS.md) | 11 | Weight, width |
+| [Warp](warp/STATUS.md) | 6 | Weight |
 
+The [release](RELEASE-NOTES.md) includes 91 files in TTF, OTF and WOFF2 formats.
 The [specimen site](https://machine-made.github.io/type/) shows the four
 families. See the [download table](README.md#download) for release links.
 Run `mise run check` for family tests and the site build. The release

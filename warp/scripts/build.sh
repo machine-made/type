@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build Warp 0.3: six static styles and the Roman and Italic weight ladders.
+# Build Warp: six static styles and the Roman and Italic weight ladders.
 # Usage: warp/scripts/build.sh (from any directory)
 set -euo pipefail
 WARP="$(cd "$(dirname "$0")/.." && pwd)"

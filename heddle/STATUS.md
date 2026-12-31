@@ -3,13 +3,9 @@
 | Field | Value |
 | --- | --- |
 | Family | machine-made Heddle |
-| Version | 0.2 (font version 0.200) |
-| Branch | `heddle/v0.2` |
-| Stage | Heddle 0.2 built: variable font (wght, wdth), 11 hinted statics, WOFF2 |
-| Gate now | Jac reviews the PR; founder reviews the proofs by eye |
-| Next | Release 0.2 (tag `heddle-v0.2.0`). Then the open items below |
+| Release | [machine-made Fonts v0.5.0](../RELEASE-NOTES.md) |
+| Stage | Variable font (wght, wdth), 11 hinted statics, WOFF2 |
 | Last local run | 2026-10-28: tests, build, byte check, interpolation, Fontspector, drift, OCR check, site build all green |
-| Last green CI | 0.1: PR #4. 0.2: on the PR |
 
 ## Proven (local run, 2026-10-28)
 
@@ -112,7 +108,7 @@ new ones between wdth 70, 85 and 100):
 | `&` | dropped | redrawn | The brief asked for a proper `&`. |
 | Width between masters | `max(base wf, 2.3 S)` | interpolated from 16 masters | See "Interpolation drift". |
 
-## Open issues for 0.3
+## Open issues
 
 - Drift from the width floor along the weight axis (hyphen, t, ţ at
   wght 550, wdth 85). A master at wght 550 or a smooth floor would cut

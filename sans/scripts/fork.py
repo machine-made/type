@@ -38,7 +38,7 @@ import glyphsfmt  # noqa: E402
 
 FAMILY = "machine-made Sans"
 PS_FAMILY = "MachineMadeSans"
-VERSION = (0, 200)
+VERSION = (0, 500)
 UPSTREAM_COPYRIGHT = (
     "Copyright 2020 The Plus Jakarta Sans Project Authors "
     "(https://github.com/tokotype/PlusJakartaSans)"

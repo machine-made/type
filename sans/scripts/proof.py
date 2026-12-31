@@ -46,7 +46,7 @@ FONTS = ROOT / "fonts" / "sans"
 VF = FONTS / "variable" / "MachineMadeSans[wght].ttf"
 VF_IT = FONTS / "variable" / "MachineMadeSans-Italic[wght].ttf"
 
-VERSION = "0.2"
+VERSION = "0.5"
 CHANGED = "a j p q r y"
 WORDS = "jumpy quarry prayer Joy"
 WEIGHTS = [200, 300, 400, 500, 600, 700, 800]

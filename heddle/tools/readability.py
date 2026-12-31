@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -45,10 +46,11 @@ COLUMNS = 40
 SIZES = (24, 32, 48)
 STYLES = {"Regular": "MachineMadeHeddle-Regular.ttf", "Bold": "MachineMadeHeddle-Bold.ttf",
           "Black": "MachineMadeHeddle-Black.ttf"}
+DEJAVU = Path(os.environ.get("DEJAVU_DIR", "/usr/share/fonts/truetype/dejavu"))
 REFERENCE = {
-    "Regular": "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-    "Bold": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-    "Black": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    "Regular": str(DEJAVU / "DejaVuSans.ttf"),
+    "Bold": str(DEJAVU / "DejaVuSans-Bold.ttf"),
+    "Black": str(DEJAVU / "DejaVuSans-Bold.ttf"),
 }
 # A new version may be at most 1 point worse than the baseline.
 MARGIN = 0.01
@@ -146,7 +148,7 @@ def main(argv: list[str] | None = None) -> int:
         "tesseract": version,
         "paragraph": PARAGRAPH,
         "sizes_px": list(SIZES),
-        "heddle": {"font": "machine-made Heddle 0.2 (static TTF)", **now},
+        "heddle": {"font": "machine-made Heddle (static TTF)", **now},
         "reference": {"font": "DejaVu Sans (Book; Bold for Bold and Black)", **ref},
         "gate": gate,
     }

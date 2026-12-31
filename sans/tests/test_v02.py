@@ -27,8 +27,8 @@ def ids(p):
 @pytest.mark.parametrize("path", ALL, ids=ids)
 def test_version(path):
     font = TTFont(path)
-    assert round(font["head"].fontRevision, 3) == 0.2
-    assert font["name"].getDebugName(5).startswith("Version 0.200")
+    assert round(font["head"].fontRevision, 3) == 0.5
+    assert font["name"].getDebugName(5).startswith("Version 0.500")
 
 
 @pytest.mark.parametrize("path", ALL, ids=ids)
@@ -145,6 +145,7 @@ def test_otf_is_hinted(path):
     private = top.Private
     assert getattr(private, "StdVW", None), "No StdVW: otfautohint ran without stems."
     assert private.BlueValues
+    assert not getattr(private, "FamilyBlues", None)
     for glyph in ("H", "n", "o"):
         cs = top.CharStrings[glyph]
         cs.decompile()

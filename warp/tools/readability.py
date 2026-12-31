@@ -203,7 +203,7 @@ def main(argv: list[str] | None = None) -> int:
         "paragraph": PARAGRAPH,
         "sizes_px": list(SIZES),
         "upscale": UPSCALE,
-        "warp": {"font": "machine-made Warp 0.1 (text, opsz 10)", **warp},
+        "warp": {"font": "machine-made Warp (text, opsz 10)", **warp},
         "reference": {"font": "DejaVu Serif (Book, Italic)", **ref},
         "gate": gate,
     }

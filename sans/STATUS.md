@@ -3,13 +3,9 @@
 | Field | Value |
 | --- | --- |
 | Family | machine-made Sans |
-| Version | 0.200 (release 0.2) |
-| Branch | `sans/v0.2` |
-| Stage | 0.2 built and checked. Italic Cyrillic, OTF hinting, Latin Extended-A, kerning fixes, short italic instance names. |
-| Gate now | Review of the branch and the proofs in `proofs/sans/`; then the PR. |
-| Next | 0.3: see "Open" below. |
+| Release | [machine-made Fonts v0.5.0](../RELEASE-NOTES.md) |
+| Stage | Italic Cyrillic, OTF hinting, Latin Extended-A, kerning fixes, short italic instance names. |
 | Upstream | tokotype/PlusJakartaSans at `18d1cd2f7ea10481919d2f05c1f7064b7307fc26` |
-| Last green CI | 0.1 on main. 0.2: see the branch run. Local run of the same steps on 2026-10-28: green. |
 
 ## Proven (local run, 2026-10-28)
 

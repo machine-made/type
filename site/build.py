@@ -18,10 +18,8 @@ The script:
 4. Reads proofs/weft/readability.json (written by
    weft/tools/readability.py). It stops with an error when the file is
    missing or has no FRAG rows.
-5. Reads the live facts from the GitHub API (home.py): the newest
-   release of each family and of each house, the release files, the
-   licence and the workflows. It stops with an error when a call fails,
-   so a page with stale facts is never written.
+5. Checks the release inventory against the committed font files. Reads
+   the house descriptions and releases from GitHub through gh.
 6. Writes the home page and the 404 page in the design system of the
    four sites (assets/system.css, home.py), and fills the family and
    download pages into the same two bars and footer.
@@ -47,21 +45,12 @@ from urllib.parse import quote
 from fontTools.ttLib import TTFont
 
 import home
-from home import BuildError
+from home import BuildError, fonts
 
 SITE = Path(__file__).resolve().parent
 ROOT = SITE.parent
 
 REPO_URL = "https://github.com/machine-made/type"
-RELEASE_VERSIONS = {"weft": "0.3.0", "sans": "0.2.0", "heddle": "0.2.0", "warp": "0.3.0"}
-RELEASES = {fam: f"{REPO_URL}/releases/tag/{fam}-v{RELEASE_VERSIONS[fam]}"
-            for fam in RELEASE_VERSIONS}
-# Files of a release: the zip holds every font file, SHA256SUMS lists their hashes.
-RELEASE_ZIPS = {fam: f"{REPO_URL}/releases/download/{fam}-v{RELEASE_VERSIONS[fam]}/machine-made-{fam}-{RELEASE_VERSIONS[fam]}.zip"
-                for fam in RELEASES}
-RELEASE_SUMS = {fam: f"{REPO_URL}/releases/download/{fam}-v{RELEASE_VERSIONS[fam]}/SHA256SUMS"
-                for fam in RELEASES}
-
 # Font files per family, in fonts/<family>/webfonts/. Every role is
 # required. "vf" is the file the pages use. The other WOFF2 files in the
 # folder are copied too, so that the site also serves them. "licence" is
@@ -458,12 +447,6 @@ def font_face_css(chosen: dict, info: dict) -> str:
     return "\n".join(out) + "\n"
 
 
-def short_version(fam_info: dict) -> str:
-    """Return "version 0.100" from the name table."""
-    m = re.search(r"(\d+\.\d+)", fam_info["version"])
-    return f"version {m.group(1)}" if m else "version 0.1"
-
-
 def swirl_tag(features: dict) -> str:
     """Return the tag of the swirl (Lingkar) stylistic set. Default: ss03."""
     for tag, label in features.items():
@@ -477,6 +460,7 @@ def swirl_tag(features: dict) -> str:
 # ---------------------------------------------------------------------------
 
 def build(out: Path, facts_file: Path | None = None, save_facts: Path | None = None) -> None:
+    inventory = fonts.inventory()
     chosen = select_fonts()
     report = readability()
     facts = home.load_facts(facts_file) if facts_file else home.fetch_facts()
@@ -502,7 +486,7 @@ def build(out: Path, facts_file: Path | None = None, save_facts: Path | None = N
     for fam, sel in chosen.items():
         info[fam]["file"] = "fonts/" + fam + "/" + url_path(sel["files"]["vf"].name)
         info[fam]["planned_axes"] = FAMILIES[fam]["planned_axes"]
-        info[fam]["release_url"] = RELEASES[fam]
+        info[fam]["release_url"] = fonts.RELEASE_URL
     weft_font = TTFont(chosen["weft"]["files"]["vf"])
     info["weft"]["glyphs"] = glyph_map(weft_font)
     info["weft"]["commits"] = commits()
@@ -532,32 +516,19 @@ def build(out: Path, facts_file: Path | None = None, save_facts: Path | None = N
     planned_w = FAMILIES["weft"]["planned_axes"]
     values = {
         "REPO_URL": REPO_URL,
-        "WEFT_RELEASE": RELEASES["weft"],
-        "SANS_RELEASE": RELEASES["sans"],
-        "HEDDLE_RELEASE": RELEASES["heddle"],
-        "WARP_RELEASE": RELEASES["warp"],
-        **{f"{family.upper()}_RELEASE_VERSION": version for family, version in RELEASE_VERSIONS.items()},
-        "WEFT_ZIP": RELEASE_ZIPS["weft"],
-        "SANS_ZIP": RELEASE_ZIPS["sans"],
-        "HEDDLE_ZIP": RELEASE_ZIPS["heddle"],
-        "WARP_ZIP": RELEASE_ZIPS["warp"],
-        "WEFT_SUMS": RELEASE_SUMS["weft"],
-        "SANS_SUMS": RELEASE_SUMS["sans"],
-        "HEDDLE_SUMS": RELEASE_SUMS["heddle"],
-        "WARP_SUMS": RELEASE_SUMS["warp"],
-        "WARP_VERSION": html.escape(short_version(info["warp"])),
+        "VERSION": fonts.VERSION,
+        "RELEASE": fonts.RELEASE_URL,
+        "SUMS": fonts.DOWNLOAD + "SHA256SUMS",
+        **{f"{family.upper()}_ZIP": fonts.DOWNLOAD + name for family, name in fonts.ARCHIVES.items()},
         "WARP_CHAR_COUNT": info["warp"]["char_count"],
         "WARP_GLYPH_COUNT": info["warp"]["glyph_count"],
-        "HEDDLE_VERSION": html.escape(short_version(info["heddle"])),
         "HEDDLE_CHAR_COUNT": info["heddle"]["char_count"],
         "HEDDLE_WGHT_RANGE": fmt_range(heddle_axes.get("wght") or planned_sh["wght"]),
         "HEDDLE_WDTH_RANGE": fmt_range(heddle_axes.get("wdth") or planned_sh["wdth"]),
         "HEDDLE_WIDTH_ROWS": heddle_rows("wdth", heddle_widths, "Grotesk 1958", '"wght" 700'),
         "HEDDLE_WEIGHT_ROWS": heddle_rows("wght", HEDDLE_WEIGHTS, "Hamburgefonstiv", '"wdth" 100'),
-        "WEFT_VERSION": html.escape(short_version(info["weft"])),
         "WEFT_LOOKALIKE_CER": f"{report['meta']['lookalike_cer']:.3f}",
         "REFERENCE_LOOKALIKE_CER": f"{report['meta']['reference_lookalike_cer']:.3f}",
-        "SANS_VERSION": html.escape(short_version(info["sans"])),
         "WEFT_CHAR_COUNT": info["weft"]["char_count"],
         "SANS_CHAR_COUNT": info["sans"]["char_count"],
         "WEFT_WGHT_RANGE": fmt_range(weft_axes.get("wght") or planned_w["wght"]),
@@ -573,7 +544,8 @@ def build(out: Path, facts_file: Path | None = None, save_facts: Path | None = N
 
     # The home page and the 404 page: the system pages, with font subsets and the tester.
     axes = {fam: {"axes": [(t, int(v[0]), int(v[2])) for t, v in info[fam]["axes"].items()],
-                  "statics": len(home.statics(facts["assets"][fam]))} for fam in chosen}
+                  "files": [p.name for p in inventory[fam]],
+                  "statics": len(home.statics([p.name for p in inventory[fam]]))} for fam in chosen}
     full = {fam: sel["files"]["vf"].name for fam, sel in chosen.items()}
     pages = home.build_fonts(list(home.home_pages(facts, axes, full)),
                              {fam: sel["files"]["vf"] for fam, sel in chosen.items()}, out)
@@ -630,7 +602,7 @@ def main(argv: list[str]) -> int:
     args = ap.parse_args(argv)
     try:
         build(args.out.resolve(), args.facts, args.save_facts)
-    except BuildError as exc:
+    except (BuildError, OSError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
     return 0

@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -57,9 +58,10 @@ UPSCALE = 3
 BASELINE = {"Regular": 0.0350, "Italic": 0.0439}
 # Allowed change against the baseline and --before (Tesseract noise).
 NOISE = 0.005
+DEJAVU = Path(os.environ.get("DEJAVU_DIR", "/usr/share/fonts/truetype/dejavu"))
 REFERENCE = {
-    "Regular": "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-    "Italic": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf",
+    "Regular": str(DEJAVU / "DejaVuSans.ttf"),
+    "Italic": str(DEJAVU / "DejaVuSans-Oblique.ttf"),
 }
 FILES = {"Regular": "MachineMadeSans-Regular.ttf", "Italic": "MachineMadeSans-Italic.ttf"}
 
@@ -128,7 +130,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--fonts", default=str(FONTS), help="Folder with the static TTF.")
     ap.add_argument("--before", help="Folder with the static TTF of the previous version.")
     ap.add_argument("--before-label", default="machine-made Sans 0.1")
-    ap.add_argument("--label", default="machine-made Sans 0.2")
+    ap.add_argument("--label", default="machine-made Sans")
     ap.add_argument("--out", default=str(ROOT / "proofs" / "sans" / "readability.json"))
     ap.add_argument("--gate", action="store_true", help="Exit 1 if the gate fails.")
     args = ap.parse_args(argv)

@@ -140,6 +140,10 @@ def finish_file(src: Path, dst: Path, kind: str) -> None:
     if kind == "otf" and "prep" in font:
         del font["prep"]
     if kind == "otf":
+        # Keep the original per-style alignment zones. Newer builds can
+        # add the lightest master's FamilyBlues to some italic styles.
+        private = font["CFF "].cff.topDictIndex[0].Private
+        private.rawDict.pop("FamilyBlues", None)
         cffsubr.subroutinize(font)
     if kind in ("ttf", "otf"):
         add_static_stat(font, src)

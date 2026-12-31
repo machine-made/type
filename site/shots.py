@@ -99,6 +99,7 @@ def main() -> int:
     ap.add_argument("--site", type=Path, default=Path(__file__).resolve().parent / "_site")
     ap.add_argument("--out", type=Path, default=Path("shots"))
     ap.add_argument("--chrome", default=None)
+    ap.add_argument("--no-js", action="store_true", help="test static HTML with scripts disabled")
     ap.add_argument("--axe", type=Path, default=None)
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
@@ -115,7 +116,8 @@ def main() -> int:
             browser = pw.chromium.launch(**launch)
             for name, path in PAGES.items():
                 for width in WIDTHS:
-                    ctx = browser.new_context(viewport={"width": width, "height": 900}, color_scheme="dark", device_scale_factor=1)
+                    ctx = browser.new_context(viewport={"width": width, "height": 900}, color_scheme="dark", device_scale_factor=1,
+                                              java_script_enabled=not args.no_js)
                     page = ctx.new_page()
                     outside: list[str] = []
                     page.on("request", lambda req, outside=outside: req.url.startswith(base) or req.url.startswith("data:") or outside.append(req.url))
@@ -140,6 +142,14 @@ def main() -> int:
                         problems.append(f"{tag}: an image failed to load")
                     if outside:
                         problems.append(f"{tag}: requests outside the site: {outside[:3]}")
+                    if name in ("home", "download"):
+                        link = page.get_by_role("link", name="Download all fonts", exact=True)
+                        if link.count() != 1 or not link.is_visible():
+                            problems.append(f"{tag}: missing full download link")
+                    if name == "download":
+                        expected = 0 if args.no_js else 4
+                        if page.locator("button[data-copy]:visible").count() != expected:
+                            problems.append(f"{tag}: copy buttons do not match scripting mode")
                     if width == 390:
                         short = [(t, round(h, 1)) for t, h in p["links"] if h < 44]
                         if short:

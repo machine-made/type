@@ -1,0 +1,120 @@
+name: Fonts
+
+# Release files come from the checked commit. Signing the tag binds
+# their SHA256SUMS to that commit. Publication requires a maintainer.
+on:
+  push:
+    tags: ["v*"]
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fonts-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      missing: ${{ steps.checked.outputs.missing }}
+    runs-on: ${{ github.event.repository.private == false && 'ubuntu-24.04' || fromJSON('["self-hosted", "x3"]') }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check release tag and ancestry
+        run: |
+          test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
+          git merge-base --is-ancestor HEAD origin/main
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - run: python -m pip install -r site/requirements.txt
+      - name: Find successful family checks on the exact tagged commit
+        id: checked
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          missing=""
+          for family in weft sans heddle warp; do
+            runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$family.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA")
+            result=$(jq -r --arg sha "$GITHUB_SHA" '
+              [.workflow_runs[] | select(.head_sha == $sha and .head_branch == "main" and .event == "push")]
+              | if length == 0 then "missing" else (.[0].conclusion // "pending") end' <<< "$runs")
+            case "$result" in
+              success) echo "$family passed on main at $GITHUB_SHA" ;;
+              missing) missing="$missing $family" ;;
+              *) echo "::error::$family on main returned $result"; exit 1 ;;
+            esac
+          done
+          echo "missing=$missing" >> "$GITHUB_OUTPUT"
+      - name: Check the published downloads against the tagged tree
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh release view --json tagName --jq .tagName)" = "$GITHUB_REF_NAME"
+          gh release download "$GITHUB_REF_NAME" --dir downloads
+          python release.py --verify --tag "$GITHUB_REF_NAME" downloads
+
+  weft:
+    needs: validate
+    if: github.event_name == 'push' && contains(needs.validate.outputs.missing, 'weft')
+    uses: ./.github/workflows/weft.yml
+  sans:
+    needs: validate
+    if: github.event_name == 'push' && contains(needs.validate.outputs.missing, 'sans')
+    uses: ./.github/workflows/sans.yml
+  heddle:
+    needs: validate
+    if: github.event_name == 'push' && contains(needs.validate.outputs.missing, 'heddle')
+    uses: ./.github/workflows/heddle.yml
+  warp:
+    needs: validate
+    if: github.event_name == 'push' && contains(needs.validate.outputs.missing, 'warp')
+    uses: ./.github/workflows/warp.yml
+
+  package:
+    needs: [validate, weft, sans, heddle, warp]
+    if: >-
+      always() && github.event_name == 'push' && needs.validate.result == 'success' &&
+      !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+    runs-on: ${{ github.event.repository.private == false && 'ubuntu-24.04' || fromJSON('["self-hosted", "x3"]') }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - run: python -m pip install -r site/requirements.txt
+      - name: Require a passing fallback for each absent main result
+        env:
+          MISSING: ${{ needs.validate.outputs.missing }}
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          for family in $MISSING; do
+            jq -e --arg family "$family" '.[$family].result == "success"' <<< "$RESULTS"
+          done
+      - name: Build and verify all five archives
+        run: python release.py --tag "$GITHUB_REF_NAME" release-files
+      - name: Match the checksums recorded in the annotated tag
+        run: |
+          git for-each-ref --format='%(contents:body)' "refs/tags/$GITHUB_REF_NAME" |
+            grep -E '^[0-9a-f]{64}  machine-made-[a-z]+\.zip$' > tagged-sums
+          cmp release-files/SHA256SUMS tagged-sums
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: machine-made-fonts
+          path: release-files/
+          if-no-files-found: error

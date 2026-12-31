@@ -1,13 +1,23 @@
 # Changelog
 
-Each family keeps its own changelog:
+## machine-made Fonts v0.5.0
+
+- Combined Weft, Sans, Heddle and Warp in [one release](RELEASE-NOTES.md).
+  All four families share the same version. Their designs are unchanged.
+- Added a full ZIP, four individual family ZIPs and a checksum list.
+- Updated the specimen site to count every static style and link directly
+  to the downloads. The site deploys without its own release tag.
+- Fixed the Sans build so the OTF hinting fallback runs as a command.
+
+## Earlier family releases
+
+The earlier changes for each family remain available here.
+
 
 - machine-made Weft: [`weft/CHANGELOG.md`](weft/CHANGELOG.md)
 - machine-made Sans: [`sans/CHANGELOG.md`](sans/CHANGELOG.md)
 - machine-made Heddle: [`heddle/CHANGELOG.md`](heddle/CHANGELOG.md)
 - machine-made Warp: [`warp/CHANGELOG.md`](warp/CHANGELOG.md)
-
-Release tags: `weft-vX.Y.Z`, `sans-vX.Y.Z`, `heddle-vX.Y.Z`, `warp-vX.Y.Z`, `site-vX.Y.Z`.
 
 ## Weft 0.3.0 and specimen site 0.4.0
 

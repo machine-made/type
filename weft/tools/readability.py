@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import random
 import shutil
 import subprocess
@@ -67,7 +68,8 @@ LOOKALIKE_MARGIN = 0.0
 # reads the same as FRAG 0").
 FRAG15_MARGIN = 0.02
 SEED = "machine-made Weft readability"
-DEFAULT_REFERENCE = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
+DEJAVU = Path(os.environ.get("DEJAVU_DIR", "/usr/share/fonts/truetype/dejavu"))
+DEFAULT_REFERENCE = str(DEJAVU / "DejaVuSansMono.ttf")
 
 
 def wrap(text: str, cols: int) -> list[str]:
