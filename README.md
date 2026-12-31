@@ -112,7 +112,7 @@ mise run check
 
 Install [mise](https://mise.jdx.dev/), [uv](https://docs.astral.sh/uv/),
 Python 3.14, Node.js, Bash, Tesseract with English data, libraqm, `zip`,
-`sha256sum` and the [GitHub CLI](https://cli.github.com/). The task creates
+`sha256sum` and [GitHub CLI](https://cli.github.com/) 2.106.0 or later. The task creates
 a separate Python environment for each family and the site.
 
 With a GitHub login or token, the site reads live release data. Without a
@@ -168,12 +168,13 @@ For a local preview without a login, run
 
 ## Licence and credits
 
-The fonts use the SIL Open Font License 1.1 with the Reserved Font Name
-“machine-made”. The generators and site code use the [Apache License 2.0](LICENSE).
+The fonts and glyph tables use the SIL Open Font License 1.1 with the
+Reserved Font Name “machine-made”. The remaining generator code and the
+site use the [Apache License 2.0](LICENSE).
 [Licensing by path](LICENSING.md) covers the glyph tables, sources and proofs.
 
-The Sans family is based on [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans)
-by Gumpita Rahayu, Tokotype. See the [Sans credits](sans/README.md#credit).
+The Sans family is based on [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans).
+See the [Sans credits](sans/README.md#credit) for attribution.
 
 AI agents wrote the generators, tests and site. People set the goals and
 review the proofs.

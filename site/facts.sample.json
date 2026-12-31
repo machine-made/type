@@ -6,7 +6,8 @@
    "MachineMadeHeddle-Regular.woff2",
    "MachineMadeHeddle.wdth.wght.ttf",
    "MachineMadeHeddle.wdth.wght.woff2",
-   "SHA256SUMS"
+   "SHA256SUMS",
+   "SHA256SUMS.original"
   ],
   "sans": [
    "machine-made-sans-0.2.0.zip",
@@ -14,7 +15,8 @@
    "MachineMadeSans-Italic.wght.woff2",
    "MachineMadeSans.wght.ttf",
    "MachineMadeSans.wght.woff2",
-   "SHA256SUMS"
+   "SHA256SUMS",
+   "SHA256SUMS.original"
   ],
   "warp": [
    "machine-made-warp-0.3.0.zip",
@@ -35,16 +37,18 @@
    "MachineMadeWarpDisplay-Regular.ttf",
    "MachineMadeWarpDisplay-Regular.woff2",
    "readability.json",
-   "SHA256SUMS"
+   "SHA256SUMS",
+   "SHA256SUMS.original"
   ],
   "weft": [
-   "machine-made-weft-0.2.0.zip",
+   "machine-made-weft-0.3.0.zip",
    "MachineMadeWeft-Bold.woff2",
    "MachineMadeWeft-Regular.woff2",
    "MachineMadeWeft.FRAG.wght.ttf",
    "MachineMadeWeft.FRAG.wght.woff2",
    "readability.json",
-   "SHA256SUMS"
+   "SHA256SUMS",
+   "SHA256SUMS.original"
   ]
  },
  "families": {
@@ -64,35 +68,35 @@
    "url": "https://github.com/machine-made/type/releases/tag/warp-v0.3.0"
   },
   "weft": {
-   "publishedAt": "2026-10-30T13:56:39Z",
-   "tagName": "weft-v0.2.0",
-   "url": "https://github.com/machine-made/type/releases/tag/weft-v0.2.0"
+   "publishedAt": "2026-12-30T23:43:36Z",
+   "tagName": "weft-v0.3.0",
+   "url": "https://github.com/machine-made/type/releases/tag/weft-v0.3.0"
   }
  },
- "fetched": "2026-12-30",
+ "fetched": "2026-12-31",
  "houses": {
   "BoringQuantSystems": {
    "line": "Boring on purpose. Deterministic infrastructure for non-deterministic systems.",
    "newest": [
-    "2026-12-29T08:13:46Z",
+    "2026-12-30T18:02:47Z",
     "nanobook",
-    "v0.20.1"
+    "v0.20.2"
    ]
   },
   "machine-made": {
    "line": "Asynchronous development of scientific software.",
    "newest": [
-    "2026-12-28T09:03:24Z",
-    "liblinear-rs",
-    "v0.1.0"
+    "2026-12-30T23:53:34Z",
+    "type",
+    "site-v0.4.1"
    ]
   },
   "openfluids": {
    "line": "Open tools for fluid flows: state-of-the-art methods, ultra-modern low-memory code, for humans and agents.",
    "newest": [
-    "2026-12-25T10:35:54Z",
-    "linstabpy",
-    "v1.0.8"
+    "2026-12-30T22:57:40Z",
+    "quadros",
+    "v0.2.0"
    ]
   }
  },
