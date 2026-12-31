@@ -37,7 +37,7 @@ jobs:
         run: |
           sudo apt-get update
           # Raqm shapes the kerning proof (tools/proof.py).
-          sudo apt-get install -y --no-install-recommends libraqm0 libfribidi0
+          sudo apt-get install -y --no-install-recommends libraqm0 libfribidi0 tesseract-ocr tesseract-ocr-eng fonts-dejavu-core
           python -m pip install --upgrade pip
           python -m pip install -e ".[test]"
           # One test runs the sketch engine (reference/heddle-sketch-0.1.js).
