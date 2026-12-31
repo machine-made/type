@@ -1,203 +1,183 @@
 ![type banner](https://raw.githubusercontent.com/machine-made/type/main/assets/readme-banner-v3.jpg)
 
-[![License](https://img.shields.io/badge/license-OFL--1.1%20(fonts%20and%20glyph%20tables)%20%7C%20Apache--2.0%20(other%20code)-blue.svg)](LICENSING.md)
+[![Specimen site](https://github.com/machine-made/type/actions/workflows/site.yml/badge.svg?branch=main)](https://github.com/machine-made/type/actions/workflows/site.yml)
+[![Python 3.14](https://img.shields.io/badge/Python-3.14-blue.svg)](mise.toml)
+[![Licence](https://img.shields.io/badge/licence-OFL--1.1%20%7C%20Apache--2.0-blue.svg)](LICENSING.md)
 
-`type` holds four typefaces made by code, free under the SIL Open Font License.
+`type` builds four open-source typefaces for code, technical writing and
+scientific figures. Use **Weft** for code, **Sans** for reading, **Heddle**
+for headings and **Warp** for text and equations.
 
-- **machine-made Weft**: a grid-built monospace. Variable font with a
-  weight axis (`wght` 100 to 900) and a fragmentation axis (`FRAG` 0
-  to 100, from clean text to broken marks). Every shape comes from a
-  table of centre-line strokes.
-- **machine-made Sans**: a reading sans with the same line metrics as
-  Weft. Upright and italic, variable weight (`wght` 200 to 800).
-  machine-made Sans is based on Plus Jakarta Sans by Gumpita Rahayu,
-  Tokotype.
-- **machine-made Heddle**: a Swiss display grotesk for posters,
-  headlines and big figures. Variable font with a weight axis (`wght`
-  100 to 900) and a width axis (`wdth` 70 to 140, Compressed to
-  Extended). Every letter is built from four parts (rect, superellipse
-  ring, parallelogram, V) and level cuts.
-- **machine-made Warp**: a Modern serif for science, drawn by a pen
-  model: a level nib sweeps a few centre-lines per letter. Regular,
-  Italic, Bold and Bold Italic for text, and **machine-made Warp
-  Display** (Regular, Italic) for titles. Full basic Greek, maths
-  symbols, small capitals, old-style and lining figures.
-
-Specimen site: <https://machine-made.github.io/type/>
+[Try the fonts](https://machine-made.github.io/type/) ·
+[Install on desktop or web](https://machine-made.github.io/type/download/) ·
+[Release history](CHANGELOG.md)
 
 ## Download
 
-| Family | Release | Contents |
-| --- | --- | --- |
-| machine-made Weft 0.3 | [weft-v0.3.0](https://github.com/machine-made/type/releases/tag/weft-v0.3.0) | Variable TTF and WOFF2, 9 static TTF and 9 static OTF (Thin, ExtraLight, Light, Regular, Medium, SemiBold, Bold, ExtraBold, Black) in the zip, 2 static WOFF2 (Bold, Regular), zip, checksums, readability report |
-| machine-made Sans 0.2 | [sans-v0.2.0](https://github.com/machine-made/type/releases/tag/sans-v0.2.0) | 2 variable TTF and WOFF2, 14 static TTF and 14 static OTF (hinted) in the zip, zip, checksums |
-| machine-made Heddle 0.2 | [heddle-v0.2.0](https://github.com/machine-made/type/releases/tag/heddle-v0.2.0) | Variable TTF and WOFF2, 11 static TTF (Thin, ExtraLight, Light, Regular, Medium, SemiBold, Bold, ExtraBold, Black, CompressedBold, ExtendedBold) in the zip, 2 static WOFF2 (Bold, Regular), zip, checksums |
-| machine-made Warp 0.3 | [warp-v0.3.0](https://github.com/machine-made/type/releases/tag/warp-v0.3.0) | 6 static TTF and 6 static OTF (text and Display) in the zip, 6 static WOFF2, 2 variable TTF and WOFF2 (weights 300 to 700), zip, checksums, readability report |
+Choose a ZIP for the complete family. Each release page also has individual
+files and a `SHA256SUMS` checksum list.
 
-The same files are in this repository in `fonts/weft/`,
-`fonts/sans/`, `fonts/heddle/` and `fonts/warp/`. Each release has build provenance attestations: check a
-file with `gh attestation verify FILE --repo machine-made/type`.
+| Family | Download | Contents of the ZIP |
+| --- | --- | --- |
+| [Weft 0.3.0](https://github.com/machine-made/type/releases/tag/weft-v0.3.0) | [Weft ZIP](https://github.com/machine-made/type/releases/download/weft-v0.3.0/machine-made-weft-0.3.0.zip) | Variable TTF and WOFF2, 9 static TTF, 9 static OTF, 2 static WOFF2, OCR report |
+| [Sans 0.2.0](https://github.com/machine-made/type/releases/tag/sans-v0.2.0) | [Sans ZIP](https://github.com/machine-made/type/releases/download/sans-v0.2.0/machine-made-sans-0.2.0.zip) | Upright and italic variable TTF and WOFF2, 14 static TTF, 14 static OTF |
+| [Heddle 0.2.0](https://github.com/machine-made/type/releases/tag/heddle-v0.2.0) | [Heddle ZIP](https://github.com/machine-made/type/releases/download/heddle-v0.2.0/machine-made-heddle-0.2.0.zip) | Variable TTF and WOFF2, 11 static TTF, 2 static WOFF2 |
+| [Warp 0.3.0](https://github.com/machine-made/type/releases/tag/warp-v0.3.0) | [Warp ZIP](https://github.com/machine-made/type/releases/download/warp-v0.3.0/machine-made-warp-0.3.0.zip) | Roman and italic variable TTF and WOFF2, 6 static TTF, 6 static OTF, 6 static WOFF2, OCR report |
+
+**Desktop.** Unzip the family and install the variable TTF from `variable/`
+or, for Warp, `vf/`. If your application only supports fixed styles, choose
+the files you need from `ttf/`.
+
+**Web.** Copy the WOFF2 files from `webfonts/` to your site. Warp keeps its
+variable WOFF2 files in `vf/`. The [CSS examples](https://machine-made.github.io/type/download/)
+use the filenames inside the ZIPs.
+
+**Verification.** Download the ZIP and its matching `SHA256SUMS` into
+the same directory. For example, run these commands for Weft with GNU
+Coreutils and the GitHub CLI. The first checks the file's hash. The second
+checks which workflow built it.
+
+```sh
+grep -F "machine-made-weft-0.3.0.zip" SHA256SUMS | sha256sum --check
+gh attestation verify machine-made-weft-0.3.0.zip --repo machine-made/type
+```
 
 ## machine-made Weft
 
-![Weft FRAG waterfall](proofs/weft/weft-frag-waterfall.png)
+[Try Weft](https://machine-made.github.io/type/weft/) · [Release notes](weft/RELEASE-NOTES-0.3.md)
 
-Weft 0.3 adjusts adjacent wide and narrow letters while keeping text
-columns aligned. [Compare the forms](proofs/weft/weft-healing-before-after.png)
-or disable contextual alternates (`calt`) to keep the original forms.
+Weft draws each character on a 12-unit grid. In words such as `swimming`,
+the **w** takes some of the space beside the **i**. The columns stay aligned.
+[Compare the two settings](proofs/weft/weft-healing-before-after.png) or turn
+off contextual alternates (`calt`) in your editor to keep the original forms.
 
-Use FRAG 0 to 15 for body text and 16 to 50 for headings. Above 50,
-pieces drift and drop out. The [OCR report](proofs/weft/readability.json)
-compares Weft with DejaVu Sans Mono at FRAG 0, 8 and 15.
-See the [release notes](weft/RELEASE-NOTES-0.3.md).
+Weight runs from 100 to 900. The fragmentation axis (`FRAG`) runs from
+0 to 100. Start at 0 for code. Above 50, strokes break apart.
+
+![Weft at increasing levels of fragmentation](proofs/weft/weft-frag-waterfall.png)
 
 ## machine-made Sans
 
-![Sans stylistic sets](proofs/sans/sans-stylistic-sets.png)
+[Try Sans](https://machine-made.github.io/type/sans/) · [Release notes](sans/RELEASE-NOTES-0.2.md)
 
-Straight (Lurus) forms of a, j, p, q, r, y are the defaults. Stylistic
-set ss02 gives the sharp (Lancip) forms, ss01 the original Plus
-Jakarta Sans forms, ss03 the swirl (Lingkar) forms. Details:
-`sans/README.md` and `sans/RELEASE-NOTES-0.2.md`.
+Sans shares Weft's line metrics, so prose and inline code can sit on the
+same line. Both upright and italic range from weight 200 to 800.
+
+The letters **a, j, p, q, r, y** use the straight forms by default. Choose
+`ss01` for the original Plus Jakarta Sans forms, `ss02` for sharp forms
+or `ss03` for swirls.
+
+![Sans letterforms across the stylistic sets](proofs/sans/sans-stylistic-sets.png)
 
 ## machine-made Heddle
 
-![Heddle width ladder](proofs/heddle/heddle-width-ladder.png)
+[Try Heddle](https://machine-made.github.io/type/heddle/) · [Release notes](heddle/RELEASE-NOTES-0.2.md)
 
-Width changes the counters, not the stems. The 70 characters of the
-approved sketch match the sketch engine at every corner of the
-designspace (`proofs/heddle/heddle-sketch-vs-font-charset.png`).
-Details: `heddle/RELEASE-NOTES-0.2.md`.
+Heddle is a display face for headlines, posters and large figures. Adjust
+the width from 70 to 140 to fit a heading. The spaces inside the letters
+change while the stems keep their thickness. Weight runs from 100 to 900.
+
+![Heddle from compressed to extended](proofs/heddle/heddle-width-ladder.png)
 
 ## machine-made Warp
 
-![Warp equations](proofs/warp/warp-equations.png)
+[Try Warp](https://machine-made.github.io/type/warp/) · [Release notes](warp/RELEASE-NOTES-0.3.md)
 
-Every letter is a few centre-lines with a pressure per node, swept by
-one level nib; the vertical stress, hairlines, serifs and teardrops
-come out of the pen. The font matches the approved sketch engine
-(`proofs/warp/warp-sketch-vs-font-regular.png`), every glyph matches
-its pen sweep (`proofs/warp/fidelity.json`), and an OCR gate compares
-it with DejaVu Serif (`proofs/warp/readability.json`). Warp 0.2 made it a
-maths font: an OpenType MATH table in all six fonts, plus Central
-European coverage. Warp 0.3 adds Roman and Italic variable fonts
-(weights 300 to 700) as TTF and WOFF2; the six static styles remain.
-Details: `warp/RELEASE-NOTES-0.3.md`.
+Warp is a serif family with Greek letters, mathematical symbols and an
+OpenType MATH table. The Roman and italic text fonts span weights 300 to
+700. For titles, Warp Display comes in Regular and Italic.
 
-## How to check
+![Equations set in Warp](proofs/warp/warp-equations.png)
 
-Run the generator tests of all four families and the specimen site build
-from the repository root with [mise](https://mise.jdx.dev/) and
-[uv](https://docs.astral.sh/uv/):
+## How we check the fonts
+
+- The [Weft](proofs/weft/readability.json) and [Warp](proofs/warp/readability.json)
+  reports compare OCR results with DejaVu Sans Mono and DejaVu Serif,
+  respectively. Use the same Tesseract version when comparing runs.
+- The [Sans comparison](proofs/sans/sans-alternates-before-after.png)
+  shows the changes from Plus Jakarta Sans.
+- The [Heddle proof](proofs/heddle/heddle-sketch-vs-font-charset.png)
+  compares the generated characters with the reference drawing.
+- The [Warp release report](proofs/warp/release.json) records the checks on
+  the variable fonts. See [status and limitations](STATUS.md) for all four families.
+
+## Test and build
+
+Run the following command from the repository root. It tests all four
+families and builds the specimen site in `site/_site/`.
 
 ```sh
 mise run check
 ```
 
-The task creates a Python 3.14 virtual environment per family and for
-the site, runs the `pytest` suite of Weft, Sans, Heddle and Warp, and
-builds `site/_site/`. Needs Python 3.14, Node.js, `tesseract` (English
-data), `libraqm`, `bash`, `zip`, `sha256sum` (the Warp release tests) and `gh` signed in to GitHub (or `GH_TOKEN`).
+Install [mise](https://mise.jdx.dev/), [uv](https://docs.astral.sh/uv/),
+Python 3.14, Node.js, Bash, Tesseract with English data, libraqm, `zip`,
+`sha256sum` and the [GitHub CLI](https://cli.github.com/). The task creates
+a separate Python environment for each family and the site.
 
-## How to build
+For the login check, use a GitHub CLI that supports `gh auth status --no-refresh --json hosts`.
+We tested this command with version 2.106.0.
 
-Needs Python 3.14 and, for the checks, the
-[Fontspector](https://github.com/fonttools/fontspector) 1.9.0 binary.
-All builds are byte-reproducible: a build on the committed sources
-gives the committed fonts.
+With a GitHub login or token, the site reads live release data. Without a
+login, the check uses [a dated snapshot](site/facts.sample.json) and prints
+its date. A failed request with configured credentials stops the check.
 
-Weft (from `weft/`):
+### Rebuild a family
+
+The build scripts replace the corresponding files in [fonts/](fonts/).
+Use [Fontspector 1.9.0](https://github.com/fonttools/fontspector/releases/tag/fontspector-v1.9.0)
+for the font checks. The OCR checks also need the DejaVu reference fonts.
+
+For Weft, Heddle or Warp, start at the repository root in a fresh Python
+3.14 environment. Replace `weft` with `heddle` or `warp` as needed.
 
 ```sh
 cd weft
 python -m pip install -e ".[test]"
-python -m pytest -q             # generator tests
-scripts/build.sh                # fonts/weft/{variable,ttf,otf,webfonts}
-scripts/check.sh fontspector    # Fontspector, universal profile
-python tools/readability.py --gate   # OCR gate (needs tesseract-ocr, fonts-dejavu-core)
-python tools/proof.py           # proofs/weft/
+python -m pytest -q
+scripts/build.sh
+scripts/check.sh fontspector
+python tools/proof.py
 ```
 
-Sans (from the repository root):
+Run these additional checks from the corresponding family directory.
+The Heddle sketch comparison also needs `python -m pip install -e ".[compare]"`
+and `python -m playwright install chromium`.
 
-```sh
-python -m pip install -r sans/requirements.txt
-# OTF hinting also needs otfautohint (afdko, Python 3.13): see sans/README.md
-sans/scripts/build.sh                    # fonts/sans/{variable,ttf,otf,webfonts}
-sans/scripts/check.sh fontspector        # Fontspector and varLib.interpolatable
-git clone https://github.com/tokotype/PlusJakartaSans /tmp/pjs
-git -C /tmp/pjs checkout 18d1cd2f7ea10481919d2f05c1f7064b7307fc26
-SANS_UPSTREAM=/tmp/pjs python -m pytest -q sans/tests
-python sans/scripts/proof.py --upstream /tmp/pjs/fonts --weft fonts/weft/ttf/MachineMadeWeft-Regular.ttf
-```
+| Family | Command | Purpose |
+| --- | --- | --- |
+| Weft | `python tools/readability.py --gate` | Compare OCR results with DejaVu Sans Mono |
+| Heddle | `python tools/drift.py` | Measure interpolation drift |
+| Heddle | `python tools/sketch_compare.py` | Compare with the sketch using Playwright and Chromium |
+| Warp | `python tools/fidelity.py --gate` | Compare outlines with the pen model |
+| Warp | `python tools/readability.py --gate` | Compare OCR results with DejaVu Serif |
 
-Heddle (from `heddle/`):
+For Sans, follow the [Sans build guide](sans/README.md#how-to-build).
+It includes the Python 3.13 environment for OTF hinting and the upstream
+revision for comparison tests.
 
-```sh
-cd heddle
-python -m pip install -e ".[test]"
-python -m pytest -q             # generator tests (one needs node)
-scripts/build.sh                # fonts/heddle/{variable,ttf,webfonts}
-scripts/check.sh fontspector    # Fontspector, universal profile
-python tools/proof.py           # proofs/heddle/
-python tools/drift.py           # proofs/heddle/drift.json
-python tools/sketch_compare.py  # sketch engine vs font (needs Playwright and Chromium)
-```
+### Build the specimen site
 
-Warp (from `warp/`):
-
-```sh
-cd warp
-python -m pip install -e ".[test]"
-python -m pytest -q             # generator tests (some need node)
-scripts/build.sh                # fonts/warp/{ttf,otf,webfonts}
-scripts/check.sh fontspector    # Fontspector, universal profile
-python tools/fidelity.py --gate     # outlines against the pen sweep
-python tools/readability.py --gate  # OCR gate (needs tesseract-ocr, fonts-dejavu-core)
-python tools/proof.py           # proofs/warp/ (needs node)
-```
-
-Site (from the repository root):
+From the repository root, use a GitHub login for live release data.
 
 ```sh
 python -m pip install -r site/requirements.txt
-python site/build.py            # site/_site/; reads the newest releases through gh (set GH_TOKEN)
-uv run --with playwright==1.65.1 playwright install chromium          # once, or pass --chrome PATH
-uv run --with playwright==1.65.1 python3 site/shots.py --axe axe.min.js   # browser check, by hand
+python site/build.py
 ```
 
-The home page and the 404 page follow the design system of the four
-machine-made sites. `site/assets/system.css` is copied unchanged from
-machine-made/machine-made.github.io; its first line names the commit.
+For a local preview without a login, run
+`python site/build.py --facts site/facts.sample.json` instead.
+[Browser checks](site/shots.py) use Playwright and Chromium.
 
-## Repository layout
+## Licence and credits
 
-| Path | Content |
-| --- | --- |
-| `weft/` | Weft generator (`loom/`), tools, tests, brief, notes, `OFL.txt` |
-| `sans/` | Sans sources (fork of Plus Jakarta Sans), scripts, tests, upstream credits, notes, `OFL.txt` |
-| `heddle/` | Heddle generator (`loom/`), tools, tests, sketch reference, brief, notes, `OFL.txt` |
-| `warp/` | Warp generator (`loom/`), tools, tests, sketch reference, brief, notes, `OFL.txt` |
-| `site/` | Specimen site generator, pages and assets |
-| `fonts/weft/`, `fonts/sans/`, `fonts/heddle/`, `fonts/warp/` | Committed build outputs: `variable/`, `ttf/`, `otf/` (Weft, Sans, Warp), `webfonts/` |
-| `proofs/weft/`, `proofs/sans/`, `proofs/heddle/`, `proofs/warp/` | Proof sheets, the Weft and Warp readability reports, the Heddle and Warp sketch comparisons, the Heddle drift report, the Warp fidelity report |
-| `.github/workflows/` | `weft.yml`, `sans.yml`, `heddle.yml`, `warp.yml` (checks), `site.yml` (Pages deploy), `release.yml` (releases on tags) |
+The fonts and glyph tables use the SIL Open Font License 1.1 with the
+Reserved Font Name “machine-made”. The remaining generator code and the
+site use the [Apache License 2.0](LICENSE).
+[Licensing by path](LICENSING.md) covers the glyph tables, sources and proofs.
 
-## Licence
+The Sans family is based on [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans).
+See the [Sans credits](sans/README.md#credit) for attribution.
 
-- **Fonts**: SIL Open Font License 1.1 with the Reserved Font Name
-  "machine-made". Weft: `weft/OFL.txt`. Sans: `sans/OFL.txt`, which
-  also keeps the Plus Jakarta Sans copyright line. Heddle:
-  `heddle/OFL.txt`. Warp: `warp/OFL.txt`.
-- **Code** (generators, scripts, tests, CI, site): Apache-2.0, see
-  `LICENSE`.
-
-`LICENSING.md` lists which licence covers which path.
-
-machine-made Sans is based on Plus Jakarta Sans by Gumpita Rahayu,
-Tokotype (<https://github.com/tokotype/PlusJakartaSans>).
-
-## Made by agents
-
-AI agents wrote the generators, the fonts, the tests, the CI and the
-site. People set the goals and review the proofs. See `STATUS.md`.
+AI agents wrote the generators, tests and site. People set the goals and
+review the proofs.
