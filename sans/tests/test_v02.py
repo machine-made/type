@@ -27,7 +27,8 @@ def ids(p):
 @pytest.mark.parametrize("path", ALL, ids=ids)
 def test_version(path):
     font = TTFont(path)
-    assert round(font["head"].fontRevision, 3) == 0.5
+    # Allow half a step in the OpenType 16.16 fixed-point field.
+    assert font["head"].fontRevision == pytest.approx(0.5, rel=0, abs=0.5 / 65536)
     assert font["name"].getDebugName(5).startswith("Version 0.500")
 
 

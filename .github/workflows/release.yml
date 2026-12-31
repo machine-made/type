@@ -1,4 +1,4 @@
-name: Legacy tag checks
+name: Legacy tag checks (validation only, no publication)
 
 # Preserve the existing validation entry points for historical tags.
 # These checks have read access only. See fonts.yml for the unified release.
@@ -25,20 +25,40 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  selected:
+    runs-on: ${{ github.event.repository.private == false && 'ubuntu-24.04' || fromJSON('["self-hosted", "x3"]') }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate the historical tag against the selected commit
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          [[ "$TAG" =~ ^(weft|sans|heddle|warp|site)-v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$(git rev-parse HEAD)"
+
   weft:
+    needs: selected
     if: startsWith(inputs.tag || github.ref_name, 'weft-v')
     uses: ./.github/workflows/weft.yml
   sans:
+    needs: selected
     if: startsWith(inputs.tag || github.ref_name, 'sans-v')
     uses: ./.github/workflows/sans.yml
   heddle:
+    needs: selected
     if: startsWith(inputs.tag || github.ref_name, 'heddle-v')
     uses: ./.github/workflows/heddle.yml
   warp:
+    needs: selected
     if: startsWith(inputs.tag || github.ref_name, 'warp-v')
     uses: ./.github/workflows/warp.yml
 
   site:
+    needs: selected
     if: startsWith(inputs.tag || github.ref_name, 'site-v')
     runs-on: ${{ github.event.repository.private == false && 'ubuntu-24.04' || fromJSON('["self-hosted", "x3"]') }}
     timeout-minutes: 15

@@ -13,7 +13,7 @@ from home import ROOT, SITE, fonts
 
 
 class DownloadTests(unittest.TestCase):
-    def test_public_downloads(self):
+    def test_public_downloads(self) -> None:
         base = SITE / "_site"
         urls = {k: fonts.DOWNLOAD + name for k, name in fonts.ARCHIVES.items()}
         sums = fonts.DOWNLOAD + "SHA256SUMS"
@@ -38,7 +38,7 @@ class DownloadTests(unittest.TestCase):
         for url in [*urls.values(), sums, fonts.RELEASE_URL]:
             self.assertIn(f"({url})", readme)
 
-    def test_package_inventory(self):
+    def test_package_inventory(self) -> None:
         home_text = home.visible_text((SITE / "_site/index.html").read_text())
         for fam, paths in fonts.inventory().items():
             names = [p.name for p in paths]
@@ -50,16 +50,18 @@ class DownloadTests(unittest.TestCase):
                     served = SITE / "_site/fonts" / fam / path.name
                     self.assertEqual(served.read_bytes(), path.read_bytes())
 
-    def test_css_examples_match_webfonts(self):
+    def test_css_examples_match_webfonts(self) -> None:
         html = (SITE / "_site/download/index.html").read_text()
         for family in fonts.FAMILIES:
             block = html.split(f'id="css-{family}"><code>', 1)[1].split("</code>", 1)[0]
             names = re.findall(r'url\("/fonts/([^"]+)"\)', block)
             self.assertTrue(names)
+            if family == "warp":
+                self.assertIn("MachineMadeWarpDisplay-Italic.woff2", names)
             for name in names:
                 self.assertTrue((SITE / "_site/fonts" / family / name).is_file(), name)
 
-    def test_reject_stale_site_release(self):
+    def test_reject_stale_site_release(self) -> None:
         facts = json.loads((SITE / "facts.sample.json").read_text())
         facts["houses"]["machine-made"]["newest"] = [
             "2026-12-31",
@@ -72,7 +74,7 @@ class DownloadTests(unittest.TestCase):
             with self.assertRaisesRegex(home.BuildError, "stale"):
                 home.load_facts(path)
 
-    def test_reject_wrong_font_revision(self):
+    def test_reject_wrong_font_revision(self) -> None:
         font = ROOT / "fonts/weft/ttf/MachineMadeWeft-Regular.ttf"
         with (
             patch.object(fonts, "VERSION", "1.0.0"),

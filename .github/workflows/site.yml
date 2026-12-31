@@ -35,7 +35,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The Weft page lists the latest commits.
-          fetch-depth: 50
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Set up Python
@@ -79,21 +79,22 @@ jobs:
       # until Latest matches the validated package on main.
       - name: Check the public package before deploying
         id: published
-        if: >-
-          github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
-          (github.event_name != 'workflow_run' ||
-           (github.event.workflow_run.event == 'release' && github.event.workflow_run.conclusion == 'success'))
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="v$(cat VERSION)"
-          latest=$(gh release view --json tagName --jq .tagName)
+          latest=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1000 \
+            --json tagName,isLatest --jq '.[] | select(.isLatest) | .tagName')
           if [ "$latest" != "$tag" ]; then
             echo "Waiting for $tag to become Latest."
             exit 0
           fi
           gh release download "$tag" --dir downloads
           python release.py --verify --tag "$tag" downloads
+          git for-each-ref --format='%(contents:body)' "refs/tags/$tag" |
+            grep -E '^[0-9a-f]{64}  machine-made-[a-z]+\.zip$' > tagged-sums
+          cmp downloads/SHA256SUMS tagged-sums
           echo "ready=true" >> "$GITHUB_OUTPUT"
 
       - name: Configure Pages

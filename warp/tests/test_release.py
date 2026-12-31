@@ -75,7 +75,19 @@ def test_release_archive(tmp_path: Path, readability_report: Path) -> None:
     for name, digest in sums.items():
         assert hashlib.sha256((folder / name).read_bytes()).hexdigest() == digest
         assert (folder / name).read_bytes() == (ROOT / "fonts/warp" / name).read_bytes()
-    assert json.loads(readability_report.read_text())["gate"]["pass"]
+    archived = (folder / "readability.json").read_bytes()
+    assert archived == (ROOT / "proofs/warp/readability.json").read_bytes()
+    shipped = json.loads(archived)
+    measured = json.loads(readability_report.read_text())
+    assert shipped["gate"]["pass"] and measured["gate"]["pass"]
+    for key in ("paragraph", "sizes_px", "upscale"):
+        assert shipped[key] == measured[key]
+    # Different Tesseract builds or language models can change the error rate.
+    for report in (shipped, measured):
+        checks = {item["style"]: item for item in report["gate"]["checks"]}
+        for style in ("Regular", "Italic"):
+            assert report["warp"][style]["cer_mean"] == checks[style]["cer"]
+            assert checks[style]["cer"] <= checks[style]["limit"]
     for name in ("OFL.txt", "RELEASE-NOTES.md", "INSTALL.md", "readability.json"):
         assert (folder / name).is_file()
     pins = json.loads((ROOT / "proofs/warp/release.json").read_text())

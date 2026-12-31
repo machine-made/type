@@ -68,25 +68,52 @@
       {
         "style": "Regular",
         "cer": 0.0034,
-        "against": "reference",
-        "limit": 0.05,
+        "against": "baseline",
+        "limit": 0.0117,
         "pass": true
       },
       {
         "style": "Bold",
         "cer": 0.0,
-        "against": "reference",
-        "limit": 0.05,
+        "against": "baseline",
+        "limit": 0.01,
         "pass": true
       },
       {
         "style": "Black",
         "cer": 0.0,
-        "against": "reference",
-        "limit": 0.05,
+        "against": "baseline",
+        "limit": 0.01,
         "pass": true
       }
     ],
     "pass": true
+  },
+  "before": {
+    "font": "Heddle 0.1",
+    "Regular": {
+      "cer_by_px": {
+        "24": 0.0051,
+        "32": 0.0,
+        "48": 0.0
+      },
+      "cer_mean": 0.0017
+    },
+    "Bold": {
+      "cer_by_px": {
+        "24": 0.0,
+        "32": 0.0,
+        "48": 0.0
+      },
+      "cer_mean": 0.0
+    },
+    "Black": {
+      "cer_by_px": {
+        "24": 0.0,
+        "32": 0.0,
+        "48": 0.0
+      },
+      "cer_mean": 0.0
+    }
   }
 }

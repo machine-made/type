@@ -33,6 +33,9 @@ jobs:
         run: |
           test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
           git merge-base --is-ancestor HEAD origin/main
+          ref="refs/tags/$GITHUB_REF_NAME"
+          test "$(git rev-parse "$ref^{commit}")" = "$(git rev-parse HEAD)"
+          test -n "$(git for-each-ref --format='%(contents:signature)' "$ref")"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
@@ -51,7 +54,7 @@ jobs:
               | if length == 0 then "missing" else (.[0].conclusion // "pending") end' <<< "$runs")
             case "$result" in
               success) echo "$family passed on main at $GITHUB_SHA" ;;
-              missing) missing="$missing $family" ;;
+              missing|pending) missing="$missing $family" ;;
               *) echo "::error::$family on main returned $result"; exit 1 ;;
             esac
           done
@@ -64,6 +67,9 @@ jobs:
           test "$(gh release view --json tagName --jq .tagName)" = "$GITHUB_REF_NAME"
           gh release download "$GITHUB_REF_NAME" --dir downloads
           python release.py --verify --tag "$GITHUB_REF_NAME" downloads
+          git for-each-ref --format='%(contents:body)' "refs/tags/$GITHUB_REF_NAME" |
+            grep -E '^[0-9a-f]{64}  machine-made-[a-z]+\.zip$' > tagged-sums
+          cmp downloads/SHA256SUMS tagged-sums
 
   weft:
     needs: validate
@@ -98,7 +104,7 @@ jobs:
         with:
           python-version: "3.14"
       - run: python -m pip install -r site/requirements.txt
-      - name: Require a passing fallback for each absent main result
+      - name: Require a passing fallback for each absent or pending main result
         env:
           MISSING: ${{ needs.validate.outputs.missing }}
           RESULTS: ${{ toJSON(needs) }}

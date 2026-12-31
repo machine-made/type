@@ -56,7 +56,7 @@ BODY = (
     "Machines read the same text many times, and people read it once. "
     "A reading face for both must keep its shapes plain at small sizes, "
     "keep the counters open, and hold an even colour on the page. "
-    "This is machine-made Sans 0.2, a modified version of Plus Jakarta Sans "
+    f"This is machine-made Sans {VERSION}, a modified version of Plus Jakarta Sans "
     "with the straight forms as the defaults. 0123456789"
 )
 

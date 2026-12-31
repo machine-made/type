@@ -7,7 +7,12 @@ Correction replay now resolves composites before rotating their bases, preservin
 | Family | machine-made Warp, machine-made Warp Display |
 | Release | [machine-made Fonts v0.5.0](../RELEASE-NOTES.md) |
 | Stage | Warp includes six static styles and Roman and Italic variable TTF and WOFF2 fonts, weights 300 to 700 |
-| Last local run | 2026-11-19, after the correction-order fix: Roman is 7,448,792 bytes; Italic is 6,679,608 bytes. Both report 0 FAIL and 0 ERROR. The verdict is verified with accepted findings: the eight new side-bearing findings are listed with their causes. |
+| Historical run | 2026-11-19, after the correction-order fix: Roman is 7,448,792 bytes; Italic is 6,679,608 bytes. Both report 0 FAIL and 0 ERROR. The verdict is verified with accepted findings: the eight new side-bearing findings are listed with their causes. |
+
+## Fonts v0.5.0
+
+The [OCR report](../proofs/warp/readability.json) gives the mean character
+error rates with Tesseract 5.5.5. Regular 0.0072 and Italic 0.0258. Both passed the 0.0306 limit.
 
 ## Variable font size (2026-11-17)
 

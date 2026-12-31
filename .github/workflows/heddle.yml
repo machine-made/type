@@ -73,7 +73,21 @@ jobs:
           fi
 
       - name: Check display readability
-        run: python tools/readability.py --gate --out build/readability.json
+        run: |
+          mkdir -p build/reports
+          python tools/readability.py --gate --out build/reports/readability.json
+          python - <<'PYTHON'
+          import json
+          from pathlib import Path
+
+          proof = json.loads(Path("../proofs/heddle/readability.json").read_text())
+          measured = json.loads(Path("build/reports/readability.json").read_text())
+          for style in ("Regular", "Bold", "Black"):
+              limit = min(proof["before"][style]["cer_mean"] + 0.01,
+                          {"Regular": 0.0100, "Bold": 0.0134, "Black": 0.0100}[style])
+              if measured["heddle"][style]["cer_mean"] > limit + 1e-9:
+                  raise SystemExit(f"{style} exceeds the historical error limit {limit}")
+          PYTHON
 
       - name: Install Fontspector
         run: |

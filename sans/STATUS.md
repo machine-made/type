@@ -7,6 +7,14 @@
 | Stage | Italic Cyrillic, OTF hinting, Latin Extended-A, kerning fixes, short italic instance names. |
 | Upstream | tokotype/PlusJakartaSans at `18d1cd2f7ea10481919d2f05c1f7064b7307fc26` |
 
+## Fonts v0.5.0
+
+The [OCR report](../proofs/sans/readability.json) gives the mean character
+error rates with Tesseract 5.5.5. Regular 0.0342 and Italic 0.0407. The results matched Sans 0.2 and the
+[remeasured 0.1 baseline](../proofs/sans/ocr-baseline-0.1.json) with the
+same engine and English model. The original 5.3.4 limits still apply as
+an additional check.
+
 ## Proven (local run, 2026-10-28)
 
 - Build: `sans/scripts/build.sh` makes 2 variable fonts (wght 200 to

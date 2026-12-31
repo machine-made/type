@@ -5,7 +5,12 @@
 | Family | machine-made Heddle |
 | Release | [machine-made Fonts v0.5.0](../RELEASE-NOTES.md) |
 | Stage | Variable font (wght, wdth), 11 hinted statics, WOFF2 |
-| Last local run | 2026-10-28: tests, build, byte check, interpolation, Fontspector, drift, OCR check, site build all green |
+| Historical run | 2026-10-28: tests, build, byte check, interpolation, Fontspector, drift, OCR check, site build all green |
+
+## Fonts v0.5.0
+
+The [OCR report](../proofs/heddle/readability.json) gives the mean character
+error rates with Tesseract 5.5.5. Regular 0.0034, Bold 0.0000 and Black 0.0000. All three passed the comparison with Heddle 0.1.
 
 ## Proven (local run, 2026-10-28)
 

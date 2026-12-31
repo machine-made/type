@@ -14,7 +14,7 @@ For applications that need fixed styles, choose the individual files in
 
 - On macOS, open the files in Font Book and select Install.
 - On Windows, select the files, right-click and choose Install.
-- On Linux, copy the files to `~/.local/share/fonts/` and run `fc-cache`.
+- On Linux, copy the files to your user font directory and run `fc-cache`.
 
 ## On the web
 
@@ -23,4 +23,7 @@ Use WOFF2 files from `webfonts/`. Warp keeps its variable WOFF2 files in
 
 ## Verify the files
 
-In a family folder, run `sha256sum --check SHA256SUMS` to verify every font.
+Open the family folder in a terminal. On Linux, run
+`sha256sum --check SHA256SUMS`. On macOS, run `shasum -a 256 -c SHA256SUMS`.
+On Windows, run `Get-FileHash -Algorithm SHA256` in PowerShell with a font
+file as the argument and compare the result with its entry in `SHA256SUMS`.

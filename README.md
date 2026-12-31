@@ -41,8 +41,8 @@ GNU Coreutils and Git. Run them in a clone with the signed tag and a
 trusted signing key to compare the checksums with the signed release.
 
 ```sh
-sha256sum --check --ignore-missing SHA256SUMS
-git tag --verify v0.5.0
+sha256sum --check --ignore-missing SHA256SUMS &&
+git tag --verify v0.5.0 &&
 git for-each-ref --format='%(contents:body)' refs/tags/v0.5.0 | grep -E '^[0-9a-f]{64}  machine-made-' | diff - SHA256SUMS
 ```
 
@@ -177,8 +177,10 @@ python release.py --verify build/release
 ```
 
 Sign an annotated `vX.Y.Z` tag on checked main with the five lines of
-`SHA256SUMS` in the tag body. The Fonts workflow checks each family's result on that
-exact main commit, runs any missing builds and compares all five archives
+`SHA256SUMS` in the tag body. Verify the signature locally, then push the
+tag with `git push origin refs/tags/vX.Y.Z`, replacing X.Y.Z with the value
+in `VERSION`. Wait for the Fonts workflow to pass. It checks each family
+on that exact commit, runs any missing or pending builds and compares all five archives
 with the signed checksums. Stage those six files
 in a draft. Verify the downloaded draft with `python release.py --verify DIRECTORY`
 before publishing it as Latest. The site deploys after the published

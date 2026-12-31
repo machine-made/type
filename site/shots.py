@@ -102,6 +102,8 @@ def main() -> int:
     ap.add_argument("--no-js", action="store_true", help="test static HTML with scripts disabled")
     ap.add_argument("--axe", type=Path, default=None)
     args = ap.parse_args()
+    if args.no_js and args.axe:
+        ap.error("--axe requires JavaScript. Run separately from --no-js.")
     args.out.mkdir(parents=True, exist_ok=True)
     axe = args.axe.read_text(encoding="utf-8") if args.axe else None
     top = Path(tempfile.mkdtemp())
