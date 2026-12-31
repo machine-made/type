@@ -27,6 +27,9 @@ jobs:
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -75,19 +78,10 @@ jobs:
       - name: Check display readability
         run: |
           mkdir -p build/reports
-          python tools/readability.py --gate --out build/reports/readability.json
-          python - <<'PYTHON'
-          import json
-          from pathlib import Path
-
-          proof = json.loads(Path("../proofs/heddle/readability.json").read_text())
-          measured = json.loads(Path("build/reports/readability.json").read_text())
-          for style in ("Regular", "Bold", "Black"):
-              limit = min(proof["before"][style]["cer_mean"] + 0.01,
-                          {"Regular": 0.0100, "Bold": 0.0134, "Black": 0.0100}[style])
-              if measured["heddle"][style]["cer_mean"] > limit + 1e-9:
-                  raise SystemExit(f"{style} exceeds the historical error limit {limit}")
-          PYTHON
+          git -C .. archive b65903ebd0212691b817b288c6df0f83be7a4aaf fonts/heddle/ttf |
+            tar -x -C "$RUNNER_TEMP"
+          python tools/readability.py --gate --baseline "$RUNNER_TEMP/fonts/heddle/ttf" \
+            --out build/reports/readability.json
 
       - name: Install Fontspector
         run: |

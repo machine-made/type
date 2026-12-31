@@ -43,7 +43,7 @@ trusted signing key to compare the checksums with the signed release.
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS &&
 git tag --verify v0.5.0 &&
-git for-each-ref --format='%(contents:body)' refs/tags/v0.5.0 | grep -E '^[0-9a-f]{64}  machine-made-' | diff - SHA256SUMS
+git for-each-ref --format='%(contents)' refs/tags/v0.5.0 | grep -E '^[0-9a-f]{64}  machine-made-' | diff - SHA256SUMS
 ```
 
 ## machine-made Weft

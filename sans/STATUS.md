@@ -41,8 +41,8 @@ an additional check.
   characters or fewer, STAT names, OTF and TTF hints, no overlapping
   pair (11,610 pairs, 14 static fonts and 8 variable instances between
   the masters), Cyrillic look-alikes kern like Latin.
-- OCR readability gate (`scripts/readability.py`, Tesseract 5.3.4,
-  `proofs/sans/readability.json`): no regression.
+- Historical OCR results for Sans 0.1 and 0.2 used Tesseract 5.3.4.
+  Both styles passed.
 
   | Style | CER 0.1 | CER 0.2 | DejaVu Sans | Gate |
   | --- | --- | --- | --- | --- |

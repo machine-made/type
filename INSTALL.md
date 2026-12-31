@@ -25,5 +25,9 @@ Use WOFF2 files from `webfonts/`. Warp keeps its variable WOFF2 files in
 
 Open the family folder in a terminal. On Linux, run
 `sha256sum --check SHA256SUMS`. On macOS, run `shasum -a 256 -c SHA256SUMS`.
-On Windows, run `Get-FileHash -Algorithm SHA256` in PowerShell with a font
-file as the argument and compare the result with its entry in `SHA256SUMS`.
+On Windows, run this PowerShell command for each font. Replace the example
+path with the file's path. Compare the hash with its entry in `SHA256SUMS`.
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath 'vf/MachineMadeWarp[wght].ttf'
+```

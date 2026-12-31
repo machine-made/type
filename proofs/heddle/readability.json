@@ -68,8 +68,8 @@
       {
         "style": "Regular",
         "cer": 0.0034,
-        "against": "baseline",
-        "limit": 0.0117,
+        "against": "historical",
+        "limit": 0.01,
         "pass": true
       },
       {
@@ -82,7 +82,7 @@
       {
         "style": "Black",
         "cer": 0.0,
-        "against": "baseline",
+        "against": "historical",
         "limit": 0.01,
         "pass": true
       }

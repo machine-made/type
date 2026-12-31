@@ -15,8 +15,8 @@ length of the true text, after normalising whitespace. DejaVu Sans
 
 --baseline DIR: also measure the static TTFs in DIR (for example the
     Heddle 0.1 fonts from git) and record them as "before".
---gate: exit 1 if, for any style, the mean CER is more than MARGIN above
-    the baseline (when given) or above the reference plus REF_MARGIN.
+--gate: enforce the strictest of the historical limit, reference plus
+    REF_MARGIN, and the optional baseline plus MARGIN for each style.
 
 Apache-2.0.
 """
@@ -54,7 +54,8 @@ REFERENCE = {
 }
 # A new version may be at most 1 point worse than the baseline.
 MARGIN = 0.01
-# Without a baseline: at most 5 points worse than the reference.
+# Keep the historical 0.2 limits as well as the measured comparisons.
+HISTORICAL_LIMIT = {"Regular": 0.0100, "Bold": 0.0134, "Black": 0.0100}
 REF_MARGIN = 0.05
 
 
@@ -132,12 +133,10 @@ def main(argv: list[str] | None = None) -> int:
     before = {k: measure(str(Path(args.baseline) / v)) for k, v in STYLES.items()} if args.baseline else None
     gate = {"margin_over_baseline": MARGIN, "margin_over_reference": REF_MARGIN, "checks": [], "pass": True}
     for k in STYLES:
+        limits = {"historical": HISTORICAL_LIMIT[k], "reference": ref[k]["cer_mean"] + REF_MARGIN}
         if before:
-            limit = before[k]["cer_mean"] + MARGIN
-            against = "baseline"
-        else:
-            limit = ref[k]["cer_mean"] + REF_MARGIN
-            against = "reference"
+            limits["baseline"] = before[k]["cer_mean"] + MARGIN
+        against, limit = min(limits.items(), key=lambda item: item[1])
         ok = now[k]["cer_mean"] <= limit + 1e-9
         gate["checks"].append({"style": k, "cer": now[k]["cer_mean"], "against": against,
                                "limit": round(limit, 4), "pass": ok})

@@ -28,7 +28,7 @@ error rates with Tesseract 5.5.5. Regular 0.0034, Bold 0.0000 and Black 0.0000. 
   "Boolean step").
 - Drift (`proofs/heddle/drift.json`): largest shape drift 8.7 % (0.1:
   11.1 %), largest advance drift 30.6 units (0.1: 38.8).
-- OCR check (`proofs/heddle/readability.json`, Tesseract 5.3.4, 24, 32
+- Historical OCR check for Heddle 0.2 (Tesseract 5.3.4, 24, 32
   and 48 px): CER Regular 0.17 % (0.1: 0 %), Bold 0.17 % (0.1: 0.34 %),
   Black 0 % (0.1: 0 %). DejaVu Sans: 0.17 %, 0 %, 0 %. Gate (at most
   1 point above 0.1) passes. Heddle is a display face; this check stops

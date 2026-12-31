@@ -35,11 +35,18 @@ jobs:
           git merge-base --is-ancestor HEAD origin/main
           ref="refs/tags/$GITHUB_REF_NAME"
           test "$(git rev-parse "$ref^{commit}")" = "$(git rev-parse HEAD)"
-          test -n "$(git for-each-ref --format='%(contents:signature)' "$ref")"
+          git -c gpg.ssh.allowedSignersFile="$PWD/.github/font-signers" verify-tag "$ref"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
       - run: python -m pip install -r site/requirements.txt
+      - name: Reproduce the v0.5.0 table comparison
+        if: github.ref_name == 'v0.5.0'
+        run: |
+          mkdir -p "$RUNNER_TEMP/base"
+          git archive b79c3a2f089a5baf797452e6b91324c5d1c30615 fonts | tar -x -C "$RUNNER_TEMP/base"
+          python .github/scripts/compare_fonts.py "$RUNNER_TEMP/base" > comparison.json
+          cmp comparison.json proofs/fonts-0.5.0-comparison.json
       - name: Find successful family checks on the exact tagged commit
         id: checked
         if: github.event_name == 'push'
@@ -67,7 +74,7 @@ jobs:
           test "$(gh release view --json tagName --jq .tagName)" = "$GITHUB_REF_NAME"
           gh release download "$GITHUB_REF_NAME" --dir downloads
           python release.py --verify --tag "$GITHUB_REF_NAME" downloads
-          git for-each-ref --format='%(contents:body)' "refs/tags/$GITHUB_REF_NAME" |
+          git for-each-ref --format='%(contents)' "refs/tags/$GITHUB_REF_NAME" |
             grep -E '^[0-9a-f]{64}  machine-made-[a-z]+\.zip$' > tagged-sums
           cmp downloads/SHA256SUMS tagged-sums
 
@@ -116,7 +123,7 @@ jobs:
         run: python release.py --tag "$GITHUB_REF_NAME" release-files
       - name: Match the checksums recorded in the annotated tag
         run: |
-          git for-each-ref --format='%(contents:body)' "refs/tags/$GITHUB_REF_NAME" |
+          git for-each-ref --format='%(contents)' "refs/tags/$GITHUB_REF_NAME" |
             grep -E '^[0-9a-f]{64}  machine-made-[a-z]+\.zip$' > tagged-sums
           cmp release-files/SHA256SUMS tagged-sums
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

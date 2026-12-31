@@ -79,7 +79,10 @@ jobs:
       # until Latest matches the validated package on main.
       - name: Check the public package before deploying
         id: published
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: >-
+          github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+          (github.event_name != 'workflow_run' ||
+           (github.event.workflow_run.event == 'release' && github.event.workflow_run.conclusion == 'success'))
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -90,9 +93,11 @@ jobs:
             echo "Waiting for $tag to become Latest."
             exit 0
           fi
+          git -c gpg.ssh.allowedSignersFile="$PWD/.github/font-signers" verify-tag "refs/tags/$tag"
+          git merge-base --is-ancestor "refs/tags/$tag" HEAD
           gh release download "$tag" --dir downloads
           python release.py --verify --tag "$tag" downloads
-          git for-each-ref --format='%(contents:body)' "refs/tags/$tag" |
+          git for-each-ref --format='%(contents)' "refs/tags/$tag" |
             grep -E '^[0-9a-f]{64}  machine-made-[a-z]+\.zip$' > tagged-sums
           cmp downloads/SHA256SUMS tagged-sums
           echo "ready=true" >> "$GITHUB_OUTPUT"

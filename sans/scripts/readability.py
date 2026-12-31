@@ -30,6 +30,7 @@ does not prove parity.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -145,9 +146,14 @@ def main(argv: list[str] | None = None) -> int:
     sans = {k: measure(str(Path(args.fonts) / f)) for k, f in FILES.items()}
     ref = {k: measure(v) for k, v in REFERENCE.items()}
     before = {k: measure(str(Path(args.before) / f)) for k, f in FILES.items()} if args.before else None
+    # Preserve the measured Sans 0.1 results alongside the older 5.3.4 limits.
+    record = (ROOT / "proofs/sans/ocr-baseline-0.1.json").read_bytes()
+    if hashlib.sha256(record).hexdigest() != "19c18038a824de2b4c731cc5b16275c5db3488179f2a9e32c5c891f2085125e8":
+        raise ValueError("The pinned Sans 0.1 OCR report changed")
+    measured = json.loads(record)["before"]
     gate = {"baseline": BASELINE, "noise": NOISE, "checks": [], "pass": True}
     for k in FILES:
-        limit = BASELINE[k] + NOISE
+        limit = min(BASELINE[k], measured[k]["cer_mean"]) + NOISE
         if before:
             limit = min(limit, before[k]["cer_mean"] + NOISE)
         ok = sans[k]["cer_mean"] <= limit + 1e-9
