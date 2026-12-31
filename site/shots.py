@@ -123,7 +123,15 @@ def main() -> int:
                     page.on("request", lambda req, outside=outside: req.url.startswith(base) or req.url.startswith("data:") or outside.append(req.url))
                     answer = page.goto(base + path, wait_until="networkidle")
                     page.evaluate("document.fonts.ready")
-                    page.evaluate(SCROLL_ALL)
+                    if args.no_js:
+                        # Chromium disables page timers along with scripts.
+                        height = page.evaluate("document.body.scrollHeight")
+                        for y in range(0, height, 450):
+                            page.evaluate("(y) => scrollTo(0, y)", y)
+                            page.wait_for_timeout(60)
+                        page.evaluate("scrollTo(0, 0)")
+                    else:
+                        page.evaluate(SCROLL_ALL)
                     page.wait_for_load_state("networkidle")
                     page.wait_for_timeout(200)
                     p = page.evaluate(PROBE)
