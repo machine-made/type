@@ -112,8 +112,11 @@ mise run check
 
 Install [mise](https://mise.jdx.dev/), [uv](https://docs.astral.sh/uv/),
 Python 3.14, Node.js, Bash, Tesseract with English data, libraqm, `zip`,
-`sha256sum` and [GitHub CLI](https://cli.github.com/) 2.106.0 or later. The task creates
+`sha256sum` and the [GitHub CLI](https://cli.github.com/). The task creates
 a separate Python environment for each family and the site.
+
+For the login check, use a GitHub CLI that supports `gh auth status --no-refresh --json hosts`.
+We tested this command with version 2.106.0.
 
 With a GitHub login or token, the site reads live release data. Without a
 login, the check uses [a dated snapshot](site/facts.sample.json) and prints
