@@ -5,6 +5,9 @@ name: site
 # Pages source must be "GitHub Actions" (repo settings).
 
 on:
+  workflow_run:
+    workflows: [Fonts]
+    types: [completed]
   push:
     branches: [main]
   pull_request:
@@ -23,14 +26,17 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    outputs:
+      ready: ${{ steps.published.outputs.ready }}
+    runs-on: ${{ github.event.repository.private == false && 'ubuntu-24.04' || fromJSON('["self-hosted", "x3"]') }}
     timeout-minutes: 10
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The Weft page lists the latest commits.
-          fetch-depth: 50
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -52,6 +58,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python site/build.py
 
+      - name: Check the release links and inventory
+        run: python site/test_downloads.py
+
       - name: Check the built site
         run: |
           for f in "fonts/weft/MachineMadeWeft[FRAG,wght].woff2" "fonts/sans/MachineMadeSans[wght].woff2" \
@@ -66,20 +75,57 @@ jobs:
           done
           python -c 'import json,sys; r=json.load(open("site/_site/data/readability.json")); sys.exit(0 if r.get("rows") else 1)'
 
+      # A merge can precede publication. Keep the live site in place
+      # until Latest matches the validated package on main.
+      - name: Check the public package before deploying
+        id: published
+        if: >-
+          github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+          (github.event_name != 'workflow_run' ||
+           (github.event.workflow_run.event == 'release' && github.event.workflow_run.conclusion == 'success'))
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(cat VERSION)"
+          latest=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1000 \
+            --json tagName,isLatest --jq '.[] | select(.isLatest) | .tagName')
+          if [ "$latest" != "$tag" ]; then
+            echo "Waiting for $tag to become Latest."
+            exit 0
+          fi
+          git -c gpg.ssh.allowedSignersFile="$PWD/.github/font-signers" verify-tag "refs/tags/$tag"
+          git merge-base --is-ancestor "refs/tags/$tag" HEAD
+          gh release download "$tag" --dir downloads
+          python release.py --verify --tag "$tag" downloads
+          git for-each-ref --format='%(contents)' "refs/tags/$tag" |
+            grep -E '^[0-9a-f]{64}  machine-made-[a-z]+\.zip$' > tagged-sums
+          cmp downloads/SHA256SUMS tagged-sums
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
       - name: Configure Pages
-        if: github.event_name != 'pull_request'
+        if: steps.published.outputs.ready == 'true'
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
       - name: Upload Pages artifact
-        if: github.event_name != 'pull_request'
+        if: steps.published.outputs.ready == 'true'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site/_site
 
+  published:
+    needs: build
+    if: needs.build.outputs.ready == 'true'
+    runs-on: ${{ github.event.repository.private == false && 'ubuntu-24.04' || fromJSON('["self-hosted", "x3"]') }}
+    steps:
+      - name: Confirm this site build is still current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+
   deploy:
     if: github.event_name != 'pull_request'
-    needs: build
-    runs-on: ubuntu-24.04
+    needs: published
+    runs-on: ${{ github.event.repository.private == false && 'ubuntu-24.04' || fromJSON('["self-hosted", "x3"]') }}
     timeout-minutes: 10
     permissions:
       pages: write

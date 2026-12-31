@@ -1,6 +1,6 @@
 {
   "about": "OCR character error rate (CER), lower is better. Heddle is a display face: this stops regressions; it is not a text-face gate. See heddle/tools/readability.py.",
-  "tesseract": "tesseract 5.3.4",
+  "tesseract": "tesseract 5.5.5",
   "paragraph": "Swiss posters of 1958 set big words in tight grotesks. Heddle builds every letter from four parts: rect, ring, slant and vee. Quick zebras jump over the lazy dog; 27 boxes of 64 jugs weigh 3,590 kg.",
   "sizes_px": [
     24,
@@ -8,22 +8,22 @@
     48
   ],
   "heddle": {
-    "font": "machine-made Heddle 0.2 (static TTF)",
+    "font": "machine-made Heddle (static TTF)",
     "Regular": {
       "cer_by_px": {
         "24": 0.0051,
-        "32": 0.0,
+        "32": 0.0051,
         "48": 0.0
       },
-      "cer_mean": 0.0017
+      "cer_mean": 0.0034
     },
     "Bold": {
       "cer_by_px": {
         "24": 0.0,
         "32": 0.0,
-        "48": 0.0051
+        "48": 0.0
       },
-      "cer_mean": 0.0017
+      "cer_mean": 0.0
     },
     "Black": {
       "cer_by_px": {
@@ -40,9 +40,9 @@
       "cer_by_px": {
         "24": 0.0,
         "32": 0.0,
-        "48": 0.0051
+        "48": 0.0
       },
-      "cer_mean": 0.0017
+      "cer_mean": 0.0
     },
     "Bold": {
       "cer_by_px": {
@@ -67,22 +67,22 @@
     "checks": [
       {
         "style": "Regular",
-        "cer": 0.0017,
-        "against": "baseline",
+        "cer": 0.0034,
+        "against": "historical",
         "limit": 0.01,
         "pass": true
       },
       {
         "style": "Bold",
-        "cer": 0.0017,
+        "cer": 0.0,
         "against": "baseline",
-        "limit": 0.0134,
+        "limit": 0.01,
         "pass": true
       },
       {
         "style": "Black",
         "cer": 0.0,
-        "against": "baseline",
+        "against": "historical",
         "limit": 0.01,
         "pass": true
       }
@@ -93,19 +93,19 @@
     "font": "Heddle 0.1",
     "Regular": {
       "cer_by_px": {
+        "24": 0.0051,
+        "32": 0.0,
+        "48": 0.0
+      },
+      "cer_mean": 0.0017
+    },
+    "Bold": {
+      "cer_by_px": {
         "24": 0.0,
         "32": 0.0,
         "48": 0.0
       },
       "cer_mean": 0.0
-    },
-    "Bold": {
-      "cer_by_px": {
-        "24": 0.0,
-        "32": 0.0051,
-        "48": 0.0051
-      },
-      "cer_mean": 0.0034
     },
     "Black": {
       "cer_by_px": {

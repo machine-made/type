@@ -3,13 +3,14 @@
 | Field | Value |
 | --- | --- |
 | Family | machine-made Heddle |
-| Version | 0.2 (font version 0.200) |
-| Branch | `heddle/v0.2` |
-| Stage | Heddle 0.2 built: variable font (wght, wdth), 11 hinted statics, WOFF2 |
-| Gate now | Jac reviews the PR; founder reviews the proofs by eye |
-| Next | Release 0.2 (tag `heddle-v0.2.0`). Then the open items below |
-| Last local run | 2026-10-28: tests, build, byte check, interpolation, Fontspector, drift, OCR check, site build all green |
-| Last green CI | 0.1: PR #4. 0.2: on the PR |
+| Release | [machine-made Fonts v0.5.0](../RELEASE-NOTES.md) |
+| Stage | Variable font (wght, wdth), 11 hinted statics, WOFF2 |
+| Historical run | 2026-10-28: tests, build, byte check, interpolation, Fontspector, drift, OCR check, site build all green |
+
+## Fonts v0.5.0
+
+The [OCR report](../proofs/heddle/readability.json) gives the mean character
+error rates with Tesseract 5.5.5. Regular 0.0034, Bold 0.0000 and Black 0.0000. All three passed the comparison with Heddle 0.1.
 
 ## Proven (local run, 2026-10-28)
 
@@ -27,7 +28,7 @@
   "Boolean step").
 - Drift (`proofs/heddle/drift.json`): largest shape drift 8.7 % (0.1:
   11.1 %), largest advance drift 30.6 units (0.1: 38.8).
-- OCR check (`proofs/heddle/readability.json`, Tesseract 5.3.4, 24, 32
+- Historical OCR check for Heddle 0.2 (Tesseract 5.3.4, 24, 32
   and 48 px): CER Regular 0.17 % (0.1: 0 %), Bold 0.17 % (0.1: 0.34 %),
   Black 0 % (0.1: 0 %). DejaVu Sans: 0.17 %, 0 %, 0 %. Gate (at most
   1 point above 0.1) passes. Heddle is a display face; this check stops
@@ -112,7 +113,7 @@ new ones between wdth 70, 85 and 100):
 | `&` | dropped | redrawn | The brief asked for a proper `&`. |
 | Width between masters | `max(base wf, 2.3 S)` | interpolated from 16 masters | See "Interpolation drift". |
 
-## Open issues for 0.3
+## Open issues
 
 - Drift from the width floor along the weight axis (hyphen, t, ţ at
   wght 550, wdth 85). A master at wght 550 or a smooth floor would cut

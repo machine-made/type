@@ -99,8 +99,11 @@ def main() -> int:
     ap.add_argument("--site", type=Path, default=Path(__file__).resolve().parent / "_site")
     ap.add_argument("--out", type=Path, default=Path("shots"))
     ap.add_argument("--chrome", default=None)
+    ap.add_argument("--no-js", action="store_true", help="test static HTML with scripts disabled")
     ap.add_argument("--axe", type=Path, default=None)
     args = ap.parse_args()
+    if args.no_js and args.axe:
+        ap.error("--axe requires JavaScript. Run separately from --no-js.")
     args.out.mkdir(parents=True, exist_ok=True)
     axe = args.axe.read_text(encoding="utf-8") if args.axe else None
     top = Path(tempfile.mkdtemp())
@@ -115,13 +118,22 @@ def main() -> int:
             browser = pw.chromium.launch(**launch)
             for name, path in PAGES.items():
                 for width in WIDTHS:
-                    ctx = browser.new_context(viewport={"width": width, "height": 900}, color_scheme="dark", device_scale_factor=1)
+                    ctx = browser.new_context(viewport={"width": width, "height": 900}, color_scheme="dark", device_scale_factor=1,
+                                              java_script_enabled=not args.no_js)
                     page = ctx.new_page()
                     outside: list[str] = []
                     page.on("request", lambda req, outside=outside: req.url.startswith(base) or req.url.startswith("data:") or outside.append(req.url))
                     answer = page.goto(base + path, wait_until="networkidle")
                     page.evaluate("document.fonts.ready")
-                    page.evaluate(SCROLL_ALL)
+                    if args.no_js:
+                        # Chromium disables page timers along with scripts.
+                        height = page.evaluate("document.body.scrollHeight")
+                        for y in range(0, height, 450):
+                            page.evaluate("(y) => scrollTo(0, y)", y)
+                            page.wait_for_timeout(60)
+                        page.evaluate("scrollTo(0, 0)")
+                    else:
+                        page.evaluate(SCROLL_ALL)
                     page.wait_for_load_state("networkidle")
                     page.wait_for_timeout(200)
                     p = page.evaluate(PROBE)
@@ -140,6 +152,14 @@ def main() -> int:
                         problems.append(f"{tag}: an image failed to load")
                     if outside:
                         problems.append(f"{tag}: requests outside the site: {outside[:3]}")
+                    if name in ("home", "download"):
+                        link = page.get_by_role("link", name="Download all fonts", exact=True)
+                        if link.count() != 1 or not link.is_visible():
+                            problems.append(f"{tag}: missing full download link")
+                    if name == "download":
+                        expected = 0 if args.no_js else 4
+                        if page.locator("button[data-copy]:visible").count() != expected:
+                            problems.append(f"{tag}: copy buttons do not match scripting mode")
                     if width == 390:
                         short = [(t, round(h, 1)) for t, h in p["links"] if h < 44]
                         if short:

@@ -7,7 +7,7 @@ preload: weft,sans
 scripts: weft.js
 -->
 <section class="wrap page-hero" aria-labelledby="weft-h">
-  <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Monospace · {{WEFT_CHAR_COUNT}} characters · release {{WEFT_RELEASE_VERSION}} · {{WEFT_VERSION}}</p>
+  <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Monospace · {{WEFT_CHAR_COUNT}} characters · Fonts {{VERSION}}</p>
   <h1 id="weft-h"><span class="nb">machine-made</span> Weft</h1>
   <p class="lede">A monospace built from strokes on a 12-unit grid. Base characters advance 750 units. Combining marks take no extra space. The weight axis sets the stroke. The FRAG axis takes the strokes from clean to broken.</p>
 </section>
@@ -89,7 +89,7 @@ fontmake --output variable --wght 0042</p>
 
 <section class="wrap band" id="new" aria-labelledby="new-h">
   <div class="sec-head">
-    <p class="eyebrow">New in 0.3</p>
+    <p class="eyebrow">Design details</p>
     <h2 id="new-h">Texture healing</h2>
     <p class="intro">In <em>swimming</em>, the w uses a little of the space beside the i. The columns stay aligned. Turn off contextual alternates (<code>calt</code>) to keep the original forms.</p>
   </div>
@@ -161,7 +161,7 @@ fontmake --output variable --wght 0042</p>
     <p class="intro">CI sets a test text in Weft at each FRAG level, renders it and reads it back with OCR. The character error rate (CER) is the share of characters the OCR gets wrong. At FRAG 8 and 15, the rate must stay within two percentage points above the rate at FRAG 0.</p>
   </div>
   <div id="read-report">
-    <p class="pending">The table needs JavaScript. The report is <a href="{{REPO_URL}}/blob/main/proofs/weft/readability.json"><code>proofs/weft/readability.json</code></a>.</p>
+    <p class="pending">At FRAG 0 the look-alike error rate was {{WEFT_LOOKALIKE_CER}}. <a href="{{REPO_URL}}/blob/main/proofs/weft/readability.json">Read the full OCR report</a>.</p>
   </div>
 </section>
 
@@ -192,6 +192,6 @@ fontmake --output variable --wght 0042</p>
 </section>
 
 <section class="wrap band cta" aria-labelledby="get-weft-h">
-  <h2 id="get-weft-h">Get Weft {{WEFT_RELEASE_VERSION}}</h2>
-  <p><a class="btn" href="{{WEFT_RELEASE}}">Release page</a> <a class="btn btn-ghost" href="{{WEFT_ZIP}}">Zip with all files</a> <a class="btn btn-ghost" href="../download/#weft">Install and @font-face</a></p>
+  <h2 id="get-weft-h">Get Weft</h2>
+  <p><a class="btn" href="{{WEFT_ZIP}}">Download Weft</a> <a class="btn btn-ghost" href="{{FONTS_ZIP}}">Download all fonts</a> <a class="btn btn-ghost" href="../download/#weft">Install and @font-face</a></p>
 </section>

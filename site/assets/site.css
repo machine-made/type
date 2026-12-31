@@ -381,6 +381,7 @@ math { font-family: "mm Warp Math", var(--warp); }
 .snippet { position: relative; min-width: 0; }
 .snippet pre { margin: 0; background: var(--panel); border-radius: 2px; padding: 18px; padding-top: 46px; overflow-x: auto; font-size: 14px; line-height: 1.55; }
 .snippet pre code { font-size: inherit; }
+.snippet .copy[hidden] { display: none; }
 .snippet .copy { position: absolute; top: 8px; right: 8px; margin: 0; }
 
 @media (prefers-reduced-motion: reduce) {

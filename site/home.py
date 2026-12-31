@@ -2,12 +2,12 @@
 
 The style is assets/system.css, copied unchanged from machine-made/machine-made.github.io (its first line names the
 commit). Every page carries the same two bars and footer as the three house sites. The home page holds the type
-line, Latest (the newest release of each family), the tester, the families, the release table built from the
+line, the complete download, the tester, the families, the release table built from the
 release files, and the houses row (the newest release of each house).
 
 The facts come from the GitHub API through gh: fetch_facts() raises BuildError on any failure, so a page with stale
 facts is never written. The build checks what it writes: contrast, one h1 and heading order, banned words,
-homebrew-tap, Latest with no repeat, and font subsets that keep their axes and the features the style uses.
+homebrew-tap, and font subsets that keep their axes and the features the style uses.
 """
 
 from __future__ import annotations
@@ -18,12 +18,16 @@ import io
 import json
 import re
 import subprocess
+import sys
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote
 
 SITE = Path(__file__).resolve().parent
 ROOT = SITE.parent
+sys.path.insert(0, str(ROOT))
+import release as fonts
+
 TYPE_URL = "https://machine-made.github.io/type/"
 REPO = "machine-made/type"
 REPO_URL = f"https://github.com/{REPO}"
@@ -113,11 +117,6 @@ def gh(*args: str) -> str:
 
 
 RELEASE = "tagName publishedAt url isDraft isPrerelease"
-TYPE_RELEASES = (
-    'releases(first:100{after}, orderBy:{{field:CREATED_AT, direction:DESC}})'
-    "{{pageInfo{{hasNextPage endCursor}} nodes{{" + RELEASE + "}}}}"
-)
-
 
 def graphql(query: str) -> dict:
     try:
@@ -141,30 +140,15 @@ def fetch_facts() -> dict:
         "releases(first:5, orderBy:{field:CREATED_AT, direction:DESC}){nodes{" + RELEASE + "}}}} }"
         for i, login in enumerate(ORGS.values())
     ]
-    data = graphql('query{ typerepo: repository(owner:"machine-made", name:"type"){ ' + TYPE_RELEASES.format(after="")
-                   + " } " + " ".join(org_parts) + " }")
-    facts: dict = {"fetched": datetime.datetime.now(datetime.UTC).date().isoformat(), "families": {}, "houses": {}}
-    # Every page of type releases: the newest publication of each family wins, whatever the creation order.
-    page = data["typerepo"]["releases"]
-    nodes = list(page["nodes"])
-    while page["pageInfo"]["hasNextPage"]:
-        after = ', after:"' + page["pageInfo"]["endCursor"] + '"'
-        page = graphql('query{ typerepo: repository(owner:"machine-made", name:"type"){ '
-                       + TYPE_RELEASES.format(after=after) + " } }")["typerepo"]["releases"]
-        nodes += page["nodes"]
-    for r in nodes:
-        fam = r["tagName"].split("-v")[0]
-        if fam in CONTROLS and stable(r) and (fam not in facts["families"] or r["publishedAt"] > facts["families"][fam]["publishedAt"]):
-            facts["families"][fam] = {k: r[k] for k in ("tagName", "publishedAt", "url")}
-    if set(facts["families"]) != set(CONTROLS):
-        raise BuildError(f"no release found for {sorted(set(CONTROLS) - set(facts['families']))}")
+    data = graphql("query{ " + " ".join(org_parts) + " }")
+    facts: dict = {"fetched": datetime.datetime.now(datetime.UTC).date().isoformat(), "houses": {}}
     for i, name in enumerate(ORGS):
         org = data[f"o{i}"]
         if org["repositories"]["pageInfo"]["hasNextPage"]:
             raise BuildError(f"{name} has more than 100 public repositories; read the next page before building")
         newest = []
         for repo in org["repositories"]["nodes"]:
-            if repo["name"] in NEVER:
+            if repo["name"] in NEVER or (name == "machine-made" and repo["name"] == "type"):
                 continue
             # The five newest releases may all be prereleases; the latest stable release still counts.
             rels = [r for r in [*repo["releases"]["nodes"], repo["latestRelease"]] if stable(r)]
@@ -173,8 +157,6 @@ def fetch_facts() -> dict:
                 newest.append((r["publishedAt"], repo["name"], r["tagName"]))
         newest.sort(reverse=True)
         facts["houses"][name] = {"line": org["description"] or "", "newest": newest[0] if newest else None}
-    facts["assets"] = {fam: gh("api", f"repos/{REPO}/releases/tags/{rel['tagName']}", "--jq", ".assets[].name").split()
-                       for fam, rel in facts["families"].items()}
     # The licences come from the checkout, like the workflows below.
     licence = (ROOT / "LICENSE").read_text(encoding="utf-8")
     facts["licence"] = "Apache-2.0" if "Apache License" in licence and "Version 2.0" in licence else "unknown"
@@ -193,9 +175,12 @@ def load_facts(path: Path) -> dict:
     try:
         facts = json.loads(path.read_text(encoding="utf-8"))
         datetime.date.fromisoformat(facts["fetched"])
-        if set(facts["families"]) != set(CONTROLS) or set(facts["houses"]) != set(ORGS):
-            raise KeyError("families or houses")
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+        if set(facts["houses"]) != set(ORGS):
+            raise KeyError("houses")
+        newest = facts["houses"]["machine-made"]["newest"]
+        if "families" in facts or "assets" in facts or (newest and newest[1] == "type"):
+            raise ValueError("stale Type release metadata in house snapshot")
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
         raise BuildError(f"cannot read the facts file {path}: {exc}") from exc
     return facts
 
@@ -296,13 +281,8 @@ def numword(n: int) -> str:
 
 
 def statics(names: list[str]) -> list[str]:
-    out = []
-    for n in names:
-        m = re.match(r"MachineMade[A-Z][a-z]+(Display)?-([A-Za-z]+)\.woff2$", n)
-        if m:
-            out.append(("Display " if m.group(1) else "") + re.sub(r"(?<=[a-z])(?=[A-Z])", " ", m.group(2)))
-    order = ["Regular", "Italic", "Bold", "Bold Italic", "Display Regular", "Display Italic"]
-    return sorted(out, key=lambda s: order.index(s) if s in order else 99)
+    # Every static style has one TTF. OTF and WOFF2 repeat some of these.
+    return [name for name in names if name.endswith(".ttf") and "[" not in name]
 
 
 def formats(names: list[str]) -> str:
@@ -314,15 +294,12 @@ def formats(names: list[str]) -> str:
 # Pages
 # ---------------------------------------------------------------------------
 
-def latest(facts: dict) -> str:
-    items = sorted(((v["publishedAt"], k.capitalize(), v) for k, v in facts["families"].items()), key=lambda x: (x[0], x[1]), reverse=True)
-    if len({n for _, n, _ in items}) != len(items):
-        raise BuildError("Latest repeats a family.")
-    lis = "".join(
-        f'<li><a href="{esc(r["url"])}">{esc(n)}</a>{facts_html([esc(re.sub(r"^[a-z]+-(?=v)", "", r["tagName"])), time_html(r["publishedAt"], facts["fetched"])])}</li>'
-        for _, n, r in items
-    )
-    return row("g-latest", "Latest", f'<ol class="latest n{len(items)}">{lis}</ol>', "row tight")
+def download() -> str:
+    url = fonts.DOWNLOAD + fonts.ARCHIVES["fonts"]
+    return row("g-download", f"Fonts {fonts.VERSION}",
+               f'<div><a class="u" href="{url}"><strong>Download all fonts</strong></a>'
+               f' · <a class="u" href="{TYPE_URL}download/">Individual families and installation</a></div>',
+               "row tight")
 
 
 def houses_row(facts: dict) -> str:
@@ -369,29 +346,20 @@ def families(axes: dict) -> str:
 
 
 def release(facts: dict, axes: dict) -> str:
-    versions = {facts["families"][k]["tagName"].split("-v")[1] for k, *_ in FAMILIES}
-    title = f"Release {versions.pop()}" if len(versions) == 1 else "Releases"
     rows = []
     if facts["licence"] == "Apache-2.0" and facts["ofl"]:
-        rows.append(("Licence", "Fonts: SIL Open Font License 1.1. Code: Apache-2.0."))
+        rows.append(("Licence", "Fonts under SIL Open Font License 1.1. Code under Apache-2.0."))
     for k, n, *_ in FAMILIES:
-        names = facts["assets"][k]
-        st = statics(names)
-        parts = []
-        if axes[k]["axes"]:
-            ax = ", ".join(f"{t} {a}–{z}" for t, a, z in axes[k]["axes"])
-            parts.append(f"Variable ({ax})" + (", upright and italic" if any("Italic" in a for a in names) else ""))
-            if st:
-                parts.append("static " + " and ".join(st))
-        else:
-            parts.append(f"{numword(len(st)).capitalize()} static fonts: " + ", ".join(st))
-        rows.append((n, ". ".join(p[0].upper() + p[1:] for p in parts) + f". {formats(names)}."))
+        names = axes[k]["files"]
+        count = sum(name.endswith(".ttf") and "[" in name for name in names)
+        variable = "variable font" if count == 1 else "variable fonts"
+        rows.append((n, f"{count} {variable}, {len(statics(names))} static styles. {formats(names)}."))
     wf = facts["workflows"]
     if all(wf.get(k, {}).get("build") for k, *_ in FAMILIES):
         rows.append(("Built by", "CI, one workflow per family" + (", with its tests." if all(wf[k]["test"] for k, *_ in FAMILIES) else ".")))
     items = "".join(f'<li><span class="k">{k}</span><p>{esc(v)}</p></li>' for k, v in rows)
     items += f'<li><span class="k">Source</span><p><a class="u" href="{REPO_URL}">github.com/{REPO}</a></p></li>'
-    return row("g-release", title, f'<div><ul class="table">{items}</ul><p class="more"><a class="u" href="{TYPE_URL}download/">Download and install</a></p></div>')
+    return row("g-release", "In the package", f'<div><ul class="table">{items}</ul><p class="more"><a class="u" href="{TYPE_URL}download/">Download and install</a></p></div>')
 
 
 def script(full: dict) -> str:
@@ -431,7 +399,7 @@ def page(body: str, title: str, root: str, preload: str, faces: str, system: str
 def home_pages(facts: dict, axes: dict, full: dict) -> tuple[str, str]:
     """The home page and the 404 page, with the @font-face rules left as a mark for build_fonts()."""
     system = system_css()
-    body = line_html("h1", " fit1") + latest(facts) + tester(axes) + families(axes) + release(facts, axes) + houses_row(facts)
+    body = line_html("h1", " fit1") + download() + tester(axes) + families(axes) + release(facts, axes) + houses_row(facts)
     home = page(body, TITLE, "", "<!--PRELOAD-->", "/*FACES*/", system, script(full))
     nf_body = (
         '<h1 class="line heddle">Not found</h1><p class="ds">This page does not exist.</p>'

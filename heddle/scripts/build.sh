@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build Heddle 0.2: UFO masters and statics, then the variable TTF, the
+# Build Heddle: UFO masters and statics, then the variable TTF, the
 # static TTF and WOFF2.
 # Usage: heddle/scripts/build.sh (from any directory)
 set -euo pipefail

@@ -8,21 +8,23 @@
 scientific figures. Use **Weft** for code, **Sans** for reading, **Heddle**
 for headings and **Warp** for text and equations.
 
+[**Download all fonts**](https://github.com/machine-made/type/releases/download/v0.5.0/machine-made-fonts.zip) ·
 [Try the fonts](https://machine-made.github.io/type/) ·
-[Install on desktop or web](https://machine-made.github.io/type/download/) ·
-[Release history](CHANGELOG.md)
+[Install on desktop or web](https://machine-made.github.io/type/download/)
 
 ## Download
 
-Choose a ZIP for the complete family. Each release page also has individual
-files and a `SHA256SUMS` checksum list.
+[**machine-made Fonts v0.5.0**](https://github.com/machine-made/type/releases/tag/v0.5.0)
+includes 40 static styles and six variable fonts. The full ZIP contains
+all four families, their licences, [installation instructions](INSTALL.md)
+and [release notes](RELEASE-NOTES.md). You can also download one family.
 
-| Family | Download | Contents of the ZIP |
-| --- | --- | --- |
-| [Weft 0.3.0](https://github.com/machine-made/type/releases/tag/weft-v0.3.0) | [Weft ZIP](https://github.com/machine-made/type/releases/download/weft-v0.3.0/machine-made-weft-0.3.0.zip) | Variable TTF and WOFF2, 9 static TTF, 9 static OTF, 2 static WOFF2, OCR report |
-| [Sans 0.2.0](https://github.com/machine-made/type/releases/tag/sans-v0.2.0) | [Sans ZIP](https://github.com/machine-made/type/releases/download/sans-v0.2.0/machine-made-sans-0.2.0.zip) | Upright and italic variable TTF and WOFF2, 14 static TTF, 14 static OTF |
-| [Heddle 0.2.0](https://github.com/machine-made/type/releases/tag/heddle-v0.2.0) | [Heddle ZIP](https://github.com/machine-made/type/releases/download/heddle-v0.2.0/machine-made-heddle-0.2.0.zip) | Variable TTF and WOFF2, 11 static TTF, 2 static WOFF2 |
-| [Warp 0.3.0](https://github.com/machine-made/type/releases/tag/warp-v0.3.0) | [Warp ZIP](https://github.com/machine-made/type/releases/download/warp-v0.3.0/machine-made-warp-0.3.0.zip) | Roman and italic variable TTF and WOFF2, 6 static TTF, 6 static OTF, 6 static WOFF2, OCR report |
+| Family ZIP | Variable fonts | Static styles | Formats |
+| --- | --- | --- | --- |
+| [Weft](https://github.com/machine-made/type/releases/download/v0.5.0/machine-made-weft.zip) | Weight and fragmentation | 9 | TTF, OTF, WOFF2 |
+| [Sans](https://github.com/machine-made/type/releases/download/v0.5.0/machine-made-sans.zip) | Upright and italic | 14 | TTF, OTF, WOFF2 |
+| [Heddle](https://github.com/machine-made/type/releases/download/v0.5.0/machine-made-heddle.zip) | Weight and width | 11 | TTF, WOFF2 |
+| [Warp](https://github.com/machine-made/type/releases/download/v0.5.0/machine-made-warp.zip) | Roman and italic | 6, including Display | TTF, OTF, WOFF2 |
 
 **Desktop.** Unzip the family and install the variable TTF from `variable/`
 or, for Warp, `vf/`. If your application only supports fixed styles, choose
@@ -32,19 +34,21 @@ the files you need from `ttf/`.
 variable WOFF2 files in `vf/`. The [CSS examples](https://machine-made.github.io/type/download/)
 use the filenames inside the ZIPs.
 
-**Verification.** Download the ZIP and its matching `SHA256SUMS` into
-the same directory. For example, run these commands for Weft with GNU
-Coreutils and the GitHub CLI. The first checks the file's hash. The second
-checks which workflow built it.
+**Verify a download** with the
+[SHA256SUMS](https://github.com/machine-made/type/releases/download/v0.5.0/SHA256SUMS)
+file from the same release. Save it beside your ZIP. These commands use
+GNU Coreutils and Git. Run them in a clone with the signed tag and a
+trusted signing key to compare the checksums with the signed release.
 
 ```sh
-grep -F "machine-made-weft-0.3.0.zip" SHA256SUMS | sha256sum --check
-gh attestation verify machine-made-weft-0.3.0.zip --repo machine-made/type
+sha256sum --check --ignore-missing SHA256SUMS &&
+git tag --verify v0.5.0 &&
+git for-each-ref --format='%(contents)' refs/tags/v0.5.0 | grep -E '^[0-9a-f]{64}  machine-made-' | diff - SHA256SUMS
 ```
 
 ## machine-made Weft
 
-[Try Weft](https://machine-made.github.io/type/weft/) · [Release notes](weft/RELEASE-NOTES-0.3.md)
+[Try Weft](https://machine-made.github.io/type/weft/)
 
 Weft draws each character on a 12-unit grid. In words such as `swimming`,
 the **w** takes some of the space beside the **i**. The columns stay aligned.
@@ -58,7 +62,7 @@ Weight runs from 100 to 900. The fragmentation axis (`FRAG`) runs from
 
 ## machine-made Sans
 
-[Try Sans](https://machine-made.github.io/type/sans/) · [Release notes](sans/RELEASE-NOTES-0.2.md)
+[Try Sans](https://machine-made.github.io/type/sans/)
 
 Sans shares Weft's line metrics, so prose and inline code can sit on the
 same line. Both upright and italic range from weight 200 to 800.
@@ -71,7 +75,7 @@ or `ss03` for swirls.
 
 ## machine-made Heddle
 
-[Try Heddle](https://machine-made.github.io/type/heddle/) · [Release notes](heddle/RELEASE-NOTES-0.2.md)
+[Try Heddle](https://machine-made.github.io/type/heddle/)
 
 Heddle is a display face for headlines, posters and large figures. Adjust
 the width from 70 to 140 to fit a heading. The spaces inside the letters
@@ -81,7 +85,7 @@ change while the stems keep their thickness. Weight runs from 100 to 900.
 
 ## machine-made Warp
 
-[Try Warp](https://machine-made.github.io/type/warp/) · [Release notes](warp/RELEASE-NOTES-0.3.md)
+[Try Warp](https://machine-made.github.io/type/warp/)
 
 Warp is a serif family with Greek letters, mathematical symbols and an
 OpenType MATH table. The Roman and italic text fonts span weights 300 to
@@ -118,7 +122,7 @@ a separate Python environment for each family and the site.
 For the login check, use a GitHub CLI that supports `gh auth status --no-refresh --json hosts`.
 We tested this command with version 2.106.0.
 
-With a GitHub login or token, the site reads live release data. Without a
+With a GitHub login or token, the site reads live data about the three organisations. Without a
 login, the check uses [a dated snapshot](site/facts.sample.json) and prints
 its date. A failed request with configured credentials stops the check.
 
@@ -127,6 +131,9 @@ its date. A failed request with configured credentials stops the check.
 The build scripts replace the corresponding files in [fonts/](fonts/).
 Use [Fontspector 1.9.0](https://github.com/fonttools/fontspector/releases/tag/fontspector-v1.9.0)
 for the font checks. The OCR checks also need the DejaVu reference fonts.
+Set `DEJAVU_DIR` to the folder containing the DejaVu TTFs for Weft, Sans
+and Heddle if they are outside the default Debian installation path.
+For Sans, use the English tessdata_fast model supplied by Ubuntu.
 
 For Weft, Heddle or Warp, start at the repository root in a fresh Python
 3.14 environment. Replace `weft` with `heddle` or `warp` as needed.
@@ -156,9 +163,33 @@ For Sans, follow the [Sans build guide](sans/README.md#how-to-build).
 It includes the Python 3.13 environment for OTF hinting and the upstream
 revision for comparison tests.
 
+### Build the release
+
+The [version](VERSION) covers all four families. The
+[font inventory](proofs/fonts.sha256) records the exact files the site
+and downloads use. From the repository root, install the site dependencies
+and create all five ZIPs with their checksums.
+
+```sh
+python -m pip install -r site/requirements.txt
+python release.py build/release
+python release.py --verify build/release
+```
+
+Sign an annotated `vX.Y.Z` tag on checked main with the five lines of
+`SHA256SUMS` in the tag body. Verify the signature locally, then push the
+tag with `git push origin refs/tags/vX.Y.Z`, replacing X.Y.Z with the value
+in `VERSION`. Wait for the Fonts workflow to pass. It checks each family
+on that exact commit, runs any missing or pending builds and compares all five archives
+with the signed checksums. Stage those six files
+in a draft. Verify the downloaded draft with `python release.py --verify DIRECTORY`
+before publishing it as Latest. The site deploys after the published
+downloads match the source. Site edits use the current release.
+See the [changelog](CHANGELOG.md) for previous versions.
+
 ### Build the specimen site
 
-From the repository root, use a GitHub login for live release data.
+From the repository root, use a GitHub login for live data about the three organisations.
 
 ```sh
 python -m pip install -r site/requirements.txt

@@ -3,10 +3,9 @@
 A reading sans for machine-made. It is a modified version of
 **Plus Jakarta Sans** with the straight (Lurus) alternates as the
 default forms, the sharp (Lancip) alternates in a stylistic set, and
-with line metrics that match machine-made Weft. Version 0.2 adds the
-italic Cyrillic, hinted OTF files, the rest of Latin Extended-A and
-kerning fixes. [Try Sans](https://machine-made.github.io/type/sans/) or
-[download version 0.2.0](https://github.com/machine-made/type/releases/tag/sans-v0.2.0).
+with line metrics that match machine-made Weft. The family includes
+italic Cyrillic, hinted OTF files and Latin Extended-A. [Try Sans](https://machine-made.github.io/type/sans/) or
+[download Sans](https://github.com/machine-made/type/releases/download/v0.5.0/machine-made-sans.zip).
 
 ![Default forms, upstream and machine-made Sans](../proofs/sans/sans-alternates-before-after.png)
 
@@ -51,7 +50,7 @@ the pinned upstream sources. The script is deterministic, and a test
 checks that the committed sources are its output.
 
 1. **Name.** Family "machine-made Sans", file and PostScript prefix
-   `MachineMadeSans`, version 0.200, vendor `NONE`. The names "Plus
+   `MachineMadeSans`, vendor `NONE`. The names "Plus
    Jakarta Sans" and "Jakarta" are not in any name, file name or STAT
    record. They stay only in the credit text (copyright and
    description).

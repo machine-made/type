@@ -1,6 +1,11 @@
 # Weft status
 
-Weft 0.3.0 (font version 0.300) adds 21 contextual alternates. See the
+Weft ships in [machine-made Fonts v0.5.0](../RELEASE-NOTES.md).
+The design retains the contextual alternates introduced in 0.3.
+
+## Weft 0.3 verification history
+
+Weft 0.3.0 added 21 contextual alternates. See the
 [release notes](RELEASE-NOTES-0.3.md), [comparison sheet](../proofs/weft/weft-healing-before-after.png)
 and [readability report](../proofs/weft/readability.json).
 

@@ -6,6 +6,7 @@ on:
     paths: ["warp/**", "fonts/warp/**", "proofs/warp/**", ".github/workflows/warp.yml"]
   pull_request:
     paths: ["warp/**", "fonts/warp/**", "proofs/warp/**", ".github/workflows/warp.yml"]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -16,10 +17,57 @@ env:
   # SHA-256 of fontspector-1.9.0-x86_64-unknown-linux-gnu.tar.gz.
   FONTSPECTOR_SHA256: "0d4a7fbc577f7f99a084dec2a7acc13f64f923cbe44c0e3c5e3d76469786b8e2"
 
+# Both builds must match the same committed bytes. That lets us test
+# and inspect those bytes independently, without waiting for either build.
 jobs:
   build:
-    runs-on: ubuntu-24.04
-    # On 19 Nov the tests, two font builds and the fidelity sweep took 40 minutes and were cancelled at the limit.
+    runs-on: ${{ github.event.repository.private == false && 'ubuntu-24.04' || fromJSON('["self-hosted", "x3"]') }}
+    timeout-minutes: 240
+    defaults:
+      run:
+        working-directory: warp
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          # Raqm sets the proofs with OpenType features. Tesseract and DejaVu
+          # Serif are for the readability gate.
+          sudo apt-get install -y --no-install-recommends libraqm0 libfribidi0 \
+            tesseract-ocr tesseract-ocr-eng fonts-dejavu-core
+          tesseract --version
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test]"
+          # The tests and the proofs run the sketch engine (reference/warp-sketch-0.2.js).
+          node --version
+
+      - name: Build fonts
+        run: scripts/build.sh
+
+      - name: Match the variable font measurements with the release proof
+        run: cmp ../proofs/warp/release.json ../build/warp-vf/release.json
+
+      - name: Check that the committed fonts are current
+        run: |
+          if [ -n "$(git -C .. status --porcelain -- fonts/warp)" ]; then
+            git -C .. status --short -- fonts/warp
+            echo "::error::fonts/warp differs from a fresh build. Run warp/scripts/build.sh and commit the fonts."
+            exit 1
+          fi
+
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [tests, portable, inspection, fidelity]
+    runs-on: ${{ github.event.repository.private == false && 'ubuntu-24.04' || fromJSON('["self-hosted", "x3"]') }}
     timeout-minutes: 240
     defaults:
       run:
@@ -47,20 +95,11 @@ jobs:
           node --version
 
       - name: Run tests
+        if: matrix.task == 'tests'
         run: python -m pytest -q
 
-      - name: Build fonts
-        run: scripts/build.sh
-
-      - name: Check that the committed fonts are current
-        run: |
-          if [ -n "$(git -C .. status --porcelain -- fonts/warp)" ]; then
-            git -C .. status --short -- fonts/warp
-            echo "::error::fonts/warp differs from a fresh build. Run warp/scripts/build.sh and commit the fonts."
-            exit 1
-          fi
-
       - name: Check the build without AVX-512
+        if: matrix.task == 'portable'
         env:
           NPY_DISABLE_CPU_FEATURES: "X86_V4 AVX512_ICL AVX512_SKX AVX512F"
           RAYON_NUM_THREADS: "2"
@@ -73,6 +112,7 @@ jobs:
             echo "::warning::This runner has no AVX-512, so this build repeats the default build."
           fi
           scripts/build.sh
+          cmp ../proofs/warp/release.json ../build/warp-vf/release.json
           if [ -n "$(git -C .. status --porcelain -- fonts/warp)" ]; then
             git -C .. status --short -- fonts/warp
             echo "::error::fonts/warp differs from a fresh build without AVX-512."
@@ -80,6 +120,7 @@ jobs:
           fi
 
       - name: Check the outlines against the pen sweep (fidelity report)
+        if: matrix.task == 'fidelity'
         run: |
           python tools/fidelity.py --gate
           if [ -n "$(git -C .. status --porcelain -- proofs/warp/fidelity.json)" ]; then
@@ -89,9 +130,11 @@ jobs:
           fi
 
       - name: Readability gate (Tesseract OCR)
+        if: matrix.task == 'fidelity'
         run: python tools/readability.py --gate --out build/reports/readability.json
 
       - name: Install Fontspector
+        if: matrix.task == 'inspection'
         run: |
           name="fontspector-${FONTSPECTOR_VERSION}-x86_64-unknown-linux-gnu"
           curl -sSfL -o fontspector.tar.gz \
@@ -102,20 +145,22 @@ jobs:
           fontspector --version
 
       - name: Check fonts (Fontspector, universal profile)
+        if: matrix.task == 'inspection'
         run: scripts/check.sh fontspector
 
       - name: Add check reports to the summary
-        if: always()
+        if: always() && matrix.task == 'inspection'
         run: cat build/reports/*.md >> "$GITHUB_STEP_SUMMARY" || true
 
       - name: Render proof sheets
+        if: matrix.task == 'fidelity'
         run: python tools/proof.py
 
       - name: Upload fonts, proofs and reports
-        if: always()
+        if: always() && (matrix.task == 'inspection' || matrix.task == 'fidelity')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: warp-0.2
+          name: warp-${{ matrix.task }}
           path: |
             fonts/warp/
             proofs/warp/

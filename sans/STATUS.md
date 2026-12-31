@@ -3,13 +3,17 @@
 | Field | Value |
 | --- | --- |
 | Family | machine-made Sans |
-| Version | 0.200 (release 0.2) |
-| Branch | `sans/v0.2` |
-| Stage | 0.2 built and checked. Italic Cyrillic, OTF hinting, Latin Extended-A, kerning fixes, short italic instance names. |
-| Gate now | Review of the branch and the proofs in `proofs/sans/`; then the PR. |
-| Next | 0.3: see "Open" below. |
+| Release | [machine-made Fonts v0.5.0](../RELEASE-NOTES.md) |
+| Stage | Italic Cyrillic, OTF hinting, Latin Extended-A, kerning fixes, short italic instance names. |
 | Upstream | tokotype/PlusJakartaSans at `18d1cd2f7ea10481919d2f05c1f7064b7307fc26` |
-| Last green CI | 0.1 on main. 0.2: see the branch run. Local run of the same steps on 2026-10-28: green. |
+
+## Fonts v0.5.0
+
+The [OCR report](../proofs/sans/readability.json) gives the mean character
+error rates with Tesseract 5.5.5. Regular 0.0342 and Italic 0.0407. The results matched Sans 0.2 and the
+[remeasured 0.1 baseline](../proofs/sans/ocr-baseline-0.1.json) with the
+same engine and English model. The original 5.3.4 limits still apply as
+an additional check.
 
 ## Proven (local run, 2026-10-28)
 
@@ -37,8 +41,8 @@
   characters or fewer, STAT names, OTF and TTF hints, no overlapping
   pair (11,610 pairs, 14 static fonts and 8 variable instances between
   the masters), Cyrillic look-alikes kern like Latin.
-- OCR readability gate (`scripts/readability.py`, Tesseract 5.3.4,
-  `proofs/sans/readability.json`): no regression.
+- Historical OCR results for Sans 0.1 and 0.2 used Tesseract 5.3.4.
+  Both styles passed.
 
   | Style | CER 0.1 | CER 0.2 | DejaVu Sans | Gate |
   | --- | --- | --- | --- | --- |

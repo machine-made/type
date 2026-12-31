@@ -30,7 +30,9 @@ does not prove parity.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -57,9 +59,10 @@ UPSCALE = 3
 BASELINE = {"Regular": 0.0350, "Italic": 0.0439}
 # Allowed change against the baseline and --before (Tesseract noise).
 NOISE = 0.005
+DEJAVU = Path(os.environ.get("DEJAVU_DIR", "/usr/share/fonts/truetype/dejavu"))
 REFERENCE = {
-    "Regular": "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-    "Italic": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf",
+    "Regular": str(DEJAVU / "DejaVuSans.ttf"),
+    "Italic": str(DEJAVU / "DejaVuSans-Oblique.ttf"),
 }
 FILES = {"Regular": "MachineMadeSans-Regular.ttf", "Italic": "MachineMadeSans-Italic.ttf"}
 
@@ -128,7 +131,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--fonts", default=str(FONTS), help="Folder with the static TTF.")
     ap.add_argument("--before", help="Folder with the static TTF of the previous version.")
     ap.add_argument("--before-label", default="machine-made Sans 0.1")
-    ap.add_argument("--label", default="machine-made Sans 0.2")
+    ap.add_argument("--label", default="machine-made Sans")
     ap.add_argument("--out", default=str(ROOT / "proofs" / "sans" / "readability.json"))
     ap.add_argument("--gate", action="store_true", help="Exit 1 if the gate fails.")
     args = ap.parse_args(argv)
@@ -143,9 +146,14 @@ def main(argv: list[str] | None = None) -> int:
     sans = {k: measure(str(Path(args.fonts) / f)) for k, f in FILES.items()}
     ref = {k: measure(v) for k, v in REFERENCE.items()}
     before = {k: measure(str(Path(args.before) / f)) for k, f in FILES.items()} if args.before else None
+    # Preserve the measured Sans 0.1 results alongside the older 5.3.4 limits.
+    record = (ROOT / "proofs/sans/ocr-baseline-0.1.json").read_bytes()
+    if hashlib.sha256(record).hexdigest() != "19c18038a824de2b4c731cc5b16275c5db3488179f2a9e32c5c891f2085125e8":
+        raise ValueError("The pinned Sans 0.1 OCR report changed")
+    measured = json.loads(record)["before"]
     gate = {"baseline": BASELINE, "noise": NOISE, "checks": [], "pass": True}
     for k in FILES:
-        limit = BASELINE[k] + NOISE
+        limit = min(BASELINE[k], measured[k]["cer_mean"]) + NOISE
         if before:
             limit = min(limit, before[k]["cer_mean"] + NOISE)
         ok = sans[k]["cer_mean"] <= limit + 1e-9

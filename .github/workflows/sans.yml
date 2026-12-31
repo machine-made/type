@@ -14,6 +14,7 @@ on:
       - "fonts/sans/**"
       - "proofs/sans/**"
       - ".github/workflows/sans.yml"
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -29,7 +30,7 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private == false && 'ubuntu-24.04' || fromJSON('["self-hosted", "x3"]') }}
     timeout-minutes: 60
     steps:
       - name: Check out
@@ -69,15 +70,17 @@ jobs:
           echo "SANS_UPSTREAM=$RUNNER_TEMP/upstream" >> "$GITHUB_ENV"
 
       - name: Keep the committed fonts for comparison
-        run: cp -r fonts/sans "$RUNNER_TEMP/committed-fonts"
+        run: cp -R fonts/sans "$RUNNER_TEMP/committed-fonts"
 
       - name: Build fonts
         run: sans/scripts/build.sh
 
       - name: Compare the build with the committed fonts
-        # The build is not byte-identical between machines (timestamps,
-        # tool versions). Compare glyph sets, cmap and names instead.
+        # Diagnose design differences before checking the full byte stream.
         run: python sans/scripts/compare_builds.py "$RUNNER_TEMP/committed-fonts" fonts/sans
+
+      - name: Require byte-identical Sans fonts for a release
+        run: test -z "$(git status --porcelain -- fonts/sans)"
 
       - name: Run tests
         run: python -m pytest -q sans/tests

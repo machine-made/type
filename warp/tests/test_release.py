@@ -23,13 +23,12 @@ ROOT = Path(__file__).resolve().parents[2]
 def package(root: Path, out: Path) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [
-            "bash",
-            str(root / ".github/scripts/package_release.sh"),
-            "warp",
-            "0.3.0",
+            sys.executable,
+            str(root / "release.py"),
             str(out),
         ],
         cwd=root,
+        check=False,
         capture_output=True,
         text=True,
     )
@@ -57,12 +56,11 @@ def readability_report(tmp_path_factory: pytest.TempPathFactory) -> Path:
 def test_release_archive(tmp_path: Path, readability_report: Path) -> None:
     out = tmp_path / "release"
     out.mkdir()
-    shutil.copy2(readability_report, out / "readability.json")
     result = package(ROOT, out)
     assert result.returncode == 0, result.stderr
-    with zipfile.ZipFile(out / "machine-made-warp-0.3.0.zip") as archive:
+    with zipfile.ZipFile(out / "machine-made-warp.zip") as archive:
         archive.extractall(tmp_path / "unpacked")
-    folder = tmp_path / "unpacked/machine-made-warp-0.3.0"
+    folder = tmp_path / "unpacked/machine-made-warp"
     expected = {
         p.relative_to(ROOT / "fonts/warp").as_posix()
         for p in (ROOT / "fonts/warp").rglob("*")
@@ -77,14 +75,49 @@ def test_release_archive(tmp_path: Path, readability_report: Path) -> None:
     for name, digest in sums.items():
         assert hashlib.sha256((folder / name).read_bytes()).hexdigest() == digest
         assert (folder / name).read_bytes() == (ROOT / "fonts/warp" / name).read_bytes()
-    for name in ("OFL.txt", "RELEASE-NOTES.md", "readability.json"):
+    archived = (folder / "readability.json").read_bytes()
+    assert archived == (ROOT / "proofs/warp/readability.json").read_bytes()
+    shipped = json.loads(archived)
+    measured = json.loads(readability_report.read_text())
+    assert shipped["gate"]["pass"] and measured["gate"]["pass"]
+    for key in ("paragraph", "sizes_px", "upscale"):
+        assert shipped[key] == measured[key]
+    # Different Tesseract builds or language models can change the error rate.
+    for report in (shipped, measured):
+        checks = {item["style"]: item for item in report["gate"]["checks"]}
+        for style in ("Regular", "Italic"):
+            assert report["warp"][style]["cer_mean"] == checks[style]["cer"]
+            assert checks[style]["cer"] <= checks[style]["limit"]
+    for name in ("OFL.txt", "RELEASE-NOTES.md", "INSTALL.md", "readability.json"):
         assert (folder / name).is_file()
     pins = json.loads((ROOT / "proofs/warp/release.json").read_text())
     for name, row in pins["variable_fonts"].items():
         assert sums[f"vf/{name}"] == row["sha256"]
-    first_zip = (out / "machine-made-warp-0.3.0.zip").read_bytes()
+    assert {f.name for f in out.iterdir()} == {
+        f"machine-made-{name}.zip"
+        for name in ("fonts", "weft", "heddle", "warp", "sans")
+    } | {"SHA256SUMS"}
+    with zipfile.ZipFile(out / "machine-made-fonts.zip") as combined:
+        for family in ("weft", "heddle", "warp", "sans"):
+            with zipfile.ZipFile(out / f"machine-made-{family}.zip") as separate:
+                for name in separate.namelist():
+                    rel = name.split("/", 1)[1]
+                    if rel not in {"INSTALL.md", "RELEASE-NOTES.md"}:
+                        rel = f"{family}/{rel}"
+                    assert separate.read(name) == combined.read(
+                        f"machine-made-fonts/{rel}"
+                    )
+        assert (
+            sum(
+                name.endswith((".woff2", ".otf", ".ttf"))
+                for name in combined.namelist()
+            )
+            == 91
+        )
+        assert sum(name.endswith("OFL.txt") for name in combined.namelist()) == 4
+    first_build = {p.name: p.read_bytes() for p in out.iterdir()}
     assert package(ROOT, out).returncode == 0  # Repeat in the same output folder.
-    assert (out / "machine-made-warp-0.3.0.zip").read_bytes() == first_zip
+    assert {p.name: p.read_bytes() for p in out.iterdir()} == first_build
     subprocess.run(
         ["sha256sum", "-c", "SHA256SUMS"],
         cwd=out,
@@ -93,27 +126,38 @@ def test_release_archive(tmp_path: Path, readability_report: Path) -> None:
         text=True,
     )
 
+    (out / "machine-made-weft.zip").write_bytes(first_build["machine-made-sans.zip"])
+    verify = subprocess.run(
+        [sys.executable, str(ROOT / "release.py"), "--verify", str(out)],
+        capture_output=True,
+        check=False,
+        text=True,
+    )
+    assert verify.returncode != 0
+    assert "Release checksum mismatch" in verify.stderr
+
 
 @pytest.mark.parametrize("damage", ["missing", "hash", "web", "ladder"])
-def test_release_rejects_damaged_variable_font(
-    tmp_path: Path, damage: str, readability_report: Path
-) -> None:
+def test_release_rejects_damaged_variable_font(tmp_path: Path, damage: str) -> None:
     root = tmp_path / "tree"
-    for rel in ("fonts/warp", "proofs/warp", "warp"):
-        # The fonts and proofs are small compared with build intermediates.
-        source = ROOT / rel
-        if rel == "warp":
-            (root / rel).mkdir(parents=True)
-            for name in ("OFL.txt", "RELEASE-NOTES-0.3.md"):
-                shutil.copy2(source / name, root / rel / name)
-        else:
-            shutil.copytree(source, root / rel)
-    script = root / ".github/scripts/package_release.sh"
-    script.parent.mkdir(parents=True)
-    shutil.copy2(ROOT / ".github/scripts/package_release.sh", script)
+    shutil.copytree(ROOT / "fonts", root / "fonts")
+    for name in (
+        "release.py",
+        "VERSION",
+        "INSTALL.md",
+        "RELEASE-NOTES.md",
+        "proofs/fonts.sha256",
+        "proofs/warp/ladder.json",
+        "proofs/warp/release.json",
+    ):
+        (root / name).parent.mkdir(exist_ok=True, parents=True)
+        shutil.copy2(ROOT / name, root / name)
+    for family in ("weft", "sans", "heddle", "warp"):
+        for name in (f"{family}/OFL.txt", f"proofs/{family}/readability.json"):
+            (root / name).parent.mkdir(exist_ok=True, parents=True)
+            shutil.copy2(ROOT / name, root / name)
     out = tmp_path / "release"
     out.mkdir()
-    shutil.copy2(readability_report, out / "readability.json")
     font = root / "fonts/warp/vf/MachineMadeWarp[wght].ttf"
     if damage == "missing":
         font.unlink()
@@ -133,8 +177,9 @@ def test_release_rejects_damaged_variable_font(
         path.write_text(json.dumps(proof))
     result = package(root, out)
     assert result.returncode != 0
-    assert "error:" in result.stderr
-    assert not (out / "machine-made-warp-0.3.0.zip").exists()
+    expected = "inspected ladder" if damage == "ladder" else "proofs/fonts.sha256"
+    assert expected in result.stderr
+    assert not (out / "machine-made-warp.zip").exists()
 
 
 @pytest.mark.parametrize("passed", [True, False])
@@ -158,14 +203,14 @@ def test_clean_measurement_preserves_inspected_proofs(
         path = folder / f"test-{italic}.ttf"
         path.write_bytes(b"measured")
         return (
-            dict(
-                source_hashes_sha256={},
-                source_outline_hashes_sha256={},
-                file_size_bytes=8,
-                instances={},
-                fidelity={},
-                numerical_passed=passed,
-            ),
+            {
+                "source_hashes_sha256": {},
+                "source_outline_hashes_sha256": {},
+                "file_size_bytes": 8,
+                "instances": {},
+                "fidelity": {},
+                "numerical_passed": passed,
+            },
             [],
             path,
         )
